@@ -7,7 +7,7 @@ export function useStoreData(): MenuData | null {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const response = await fetch('/src/data/menu.json')
+        const response = await fetch('/data/menu.json')
         const menuData: MenuData = await response.json()
         setData(menuData)
       } catch (error) {
