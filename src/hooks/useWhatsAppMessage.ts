@@ -33,6 +33,7 @@ export function useWhatsAppMessage(): UseWhatsAppMessageReturn {
       if (formData.pontoReferencia) {
         linhas.push(`Ponto de referência: ${formData.pontoReferencia}`)
       }
+      linhas.push('Frete: A combinar')
     }
     linhas.push(`Contato: ${formData.contato}`)
     linhas.push('')
