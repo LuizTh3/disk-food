@@ -28,9 +28,9 @@ export function Header({ estabelecimento }: HeaderProps) {
 
         {/* Imagem e informações do estabelecimento */}
         <div className="px-4 pb-6 flex flex-col items-center text-center">
-          <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[var(--color-primary)] shadow-lg mb-4">
+          <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-[var(--color-primary)] shadow-lg mb-4">
             <img
-              src={estabelecimento.imagemPerfil}
+              src="/public/frutos.jpeg"
               alt={`Logo do ${estabelecimento.nome}`}
               className="w-full h-full object-cover"
               onError={(e) => {
