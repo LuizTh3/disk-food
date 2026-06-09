@@ -65,8 +65,8 @@
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Create `Header` component in `src/components/Header.tsx` (imagem, título, subtítulo, área de info)
-- [ ] T017 [P] [US1] Create `StoreInfoModal` component in `src/components/StoreInfoModal.tsx` (overlay, horário, info)
+- [ ] T016 [P] [US1] Create `Header` component in `src/components/Header.tsx` (imagem de perfil com `alt`, título, subtítulo, área de info)
+- [ ] T017 [P] [US1] Create `StoreInfoModal` component in `src/components/StoreInfoModal.tsx` (overlay com `role="dialog"`, `aria-modal="true"`, botão fechar com `aria-label`)
 - [ ] T018 [US1] Integrate `Header` and `StoreInfoModal` into `src/pages/HomePage.tsx` with state toggle
 
 **Checkpoint**: User Story 1 should be fully functional and testable independently
@@ -81,8 +81,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T019 [P] [US2] Create `CategoryTags` component in `src/components/CategoryTags.tsx` (sticky bar, pills, active state)
-- [ ] T020 [P] [US2] Create `ItemCard` component in `src/components/ItemCard.tsx` (imagem, nome, descrição, preço, controles)
+- [ ] T019 [P] [US2] Create `CategoryTags` component in `src/components/CategoryTags.tsx` (sticky bar, pills, active state, `role="tablist"`, `aria-selected`)
+- [ ] T020 [P] [US2] Create `ItemCard` component in `src/components/ItemCard.tsx` (imagem com `alt`, nome, descrição, preço, controles com `aria-label`)
 - [ ] T021 [P] [US2] Create `CategorySection` component in `src/components/CategorySection.tsx` (título + lista de ItemCards)
 - [ ] T022 [P] [US2] Create `SkeletonLoader` component in `src/components/SkeletonLoader.tsx` (placeholder para cards e header)
 - [ ] T023 [US2] Integrate `CategoryTags`, `CategorySection`, and `SkeletonLoader` into `src/pages/HomePage.tsx`
@@ -100,10 +100,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T025 [P] [US3] Create `FloatingCart` component in `src/components/FloatingCart.tsx` (fixed icon + badge)
+- [ ] T025 [P] [US3] Create `FloatingCart` component in `src/components/FloatingCart.tsx` (fixed icon + badge, `aria-label` no botão)
 - [ ] T026 [US3] Wire `ItemCard` controls (+/-) to `cartStore` actions in `src/components/ItemCard.tsx`
 - [ ] T027 [US3] Integrate `FloatingCart` into `src/pages/HomePage.tsx` with visibility logic (quantidade > 0)
-- [ ] T028 [US3] Add `useLocalStorage` sync to `cartStore` for persistence across reloads
 
 **Checkpoint**: User Stories 1, 2, AND 3 should all work independently
 
@@ -117,9 +116,9 @@
 
 ### Implementation for User Story 4
 
-- [ ] T029 [P] [US4] Create `Sidebar` component in `src/components/Sidebar.tsx` (overlay, slide panel, menu items)
-- [ ] T030 [US4] Integrate `Sidebar` toggle into `src/components/Header.tsx` (hamburger icon)
-- [ ] T031 [US4] Wire close behavior (backdrop click, close button) in `src/components/Sidebar.tsx`
+- [ ] T028 [P] [US4] Create `Sidebar` component in `src/components/Sidebar.tsx` (overlay, slide panel, menu items, `role="navigation"`, `aria-label`)
+- [ ] T029 [US4] Integrate `Sidebar` toggle into `src/components/Header.tsx` (hamburger icon)
+- [ ] T030 [US4] Wire close behavior (backdrop click, close button) in `src/components/Sidebar.tsx`
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -129,15 +128,15 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T032 [P] Responsive design audit: verify breakpoints (340px, 640px, 1024px) in `src/styles/theme.css` and components
-- [ ] T033 [P] Accessibility audit: add `alt` to images, `aria-label` to buttons, `aria-selected` to category tags, verify contrast 4.5:1
-- [ ] T034 [P] Performance optimization: lazy load item images with `loading="lazy"` in `src/components/ItemCard.tsx`
-- [ ] T035 [P] Polish animations: ensure transitions ≤ 300ms (menu, modal, cart) in component styles
-- [ ] T036 [P] Test `useScrollSpy` hook in `src/hooks/__tests__/useScrollSpy.test.ts`
-- [ ] T037 [P] Test `cartStore` logic in `src/store/__tests__/cartStore.test.ts`
-- [ ] T038 Run quickstart.md validation scenarios and fix any issues
-- [ ] T039 Review code for hardcoded secrets, `*` imports, leftover debug statements; ensure docstrings in pt-BR
-- [ ] T040 Update `AGENTS.md` references if needed
+- [ ] T031 [P] Responsive design audit: verify breakpoints (340px, 640px, 1024px) in `src/styles/theme.css` and components
+- [ ] T032 [P] Accessibility audit: verify `alt` on images, `aria-label` on buttons, `aria-selected` on category tags, `role="dialog"` on modal, `role="navigation"` on sidebar, contrast 4.5:1
+- [ ] T033 [P] Performance optimization: lazy load item images with `loading="lazy"` in `src/components/ItemCard.tsx`
+- [ ] T034 [P] Polish animations: ensure transitions ≤ 300ms (menu, modal, cart) in component styles
+- [ ] T035 [P] Test `useScrollSpy` hook in `src/hooks/__tests__/useScrollSpy.test.ts`
+- [ ] T036 [P] Test `cartStore` logic in `src/store/__tests__/cartStore.test.ts`
+- [ ] T037 Run quickstart.md validation scenarios and fix any issues
+- [ ] T038 Review code for hardcoded secrets, `*` imports, leftover debug statements; ensure docstrings in pt-BR
+- [ ] T039 Update `AGENTS.md` references if needed
 
 ---
 
@@ -232,4 +231,4 @@ With multiple developers:
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
 - All code, comments, and docstrings must be in Brazilian Portuguese (Constitution Principle IV)
 - No `*` imports allowed (Constitution Principle IV)
-- Minimum accessibility: `alt` on images, `aria-label` on buttons, WCAG 2.1 AA contrast (Constitution Principle III)
+- Minimum accessibility: `alt` on images, `aria-label` on buttons, `role` on landmarks, WCAG 2.1 AA contrast (Constitution Principle III) — aplicado em cada componente desde a criação, não apenas no Polish

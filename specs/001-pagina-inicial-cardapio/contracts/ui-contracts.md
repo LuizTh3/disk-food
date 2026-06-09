@@ -64,3 +64,17 @@
 | Floating cart | Fade in + translateY | 200ms | ease-out |
 | Scroll suave | scrollIntoView | 500ms | smooth |
 | Skeleton loader | Pulse shimmer | 1.5s | infinite |
+
+## Placeholder & Fallback Contracts
+
+### Imagem de Perfil do Estabelecimento
+
+- **Falha ao carregar**: Exibir SVG placeholder circular com ícone de loja/estabelecimento (`<svg>` com `aria-label="Imagem do estabelecimento não disponível"`) ou div com background color `--color-placeholder-bg`
+- **Nunca exibir `alt` vazio para imagem de perfil; sempre usar `alt` descritivo ou fallback visual acessível**
+
+### Estado Vazio Completo
+
+- **Condição**: Todas as categorias sem itens disponíveis
+- **Render**: Exibir mensagem centralizada "Cardápio indisponível no momento" com ícone ilustrativo
+- **Comportamento**: Barra de tags oculta; skeleton loaders não exibidos; layout não quebra
+- **Accessibility**: Mensagem com `role="status"` para leitores de tela

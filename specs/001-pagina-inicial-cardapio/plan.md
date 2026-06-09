@@ -63,10 +63,13 @@ src/
 ├── components/          # Componentes reutilizáveis (UI)
 │   ├── Header.tsx
 │   ├── Sidebar.tsx
+│   ├── StoreInfoModal.tsx
 │   ├── CategoryTags.tsx
+│   ├── CategorySection.tsx
 │   ├── ItemCard.tsx
 │   ├── FloatingCart.tsx
-│   └── SkeletonLoader.tsx
+│   ├── SkeletonLoader.tsx
+│   └── Layout.tsx
 ├── pages/               # Páginas/rota
 │   └── HomePage.tsx
 ├── data/                # Mock JSON local
@@ -74,13 +77,15 @@ src/
 │   └── store.json
 ├── hooks/               # Custom hooks
 │   ├── useScrollSpy.ts
-│   └── useLocalStorage.ts
+│   ├── useLocalStorage.ts
+│   └── useStoreData.ts
 ├── types/               # Tipos TypeScript
 │   └── index.ts
 ├── store/               # Zustand store
 │   └── cartStore.ts
 ├── styles/              # Configuração de tema
-│   └── theme.css
+│   ├── theme.css
+│   └── fonts.css
 └── App.tsx
 ```
 
