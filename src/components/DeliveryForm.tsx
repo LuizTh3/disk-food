@@ -77,6 +77,7 @@ export function DeliveryForm({
           onChange={handleContatoChange}
           onBlur={onBlurContato}
           placeholder="68 99999-9999"
+          maxLength={13}
           aria-required="true"
           aria-describedby={errorContato ? 'delivery-contato-error' : undefined}
           className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
