@@ -38,3 +38,35 @@ export interface MenuData {
   categorias: Categoria[]
   itens: ItemCardapio[]
 }
+
+/**
+ * Tipos para o modal de finalização de pedido.
+ */
+
+export type TipoPedido = 'retirada' | 'delivery'
+
+export type MetodoPagamento = 'pix' | 'dinheiro' | 'credito' | 'debito'
+
+export interface ItemPedido {
+  itemId: string
+  nome: string
+  precoUnitario: number
+  quantidade: number
+  precoTotal: number
+}
+
+export interface OrderFormData {
+  tipoPedido: TipoPedido | null
+  nome: string
+  contato: string
+  endereco: string
+  pontoReferencia: string
+  metodoPagamento: MetodoPagamento | null
+  troco: string
+  observacoes: string
+}
+
+export interface ValidationResult {
+  isValid: boolean
+  errors: Record<string, string>
+}

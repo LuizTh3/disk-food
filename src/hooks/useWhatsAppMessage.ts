@@ -1,0 +1,74 @@
+import { useCallback } from 'react'
+import { OrderFormData, ItemPedido } from '../types'
+import { CONFIG } from '../constants/config'
+import { formatarPreco } from '../utils/formatters'
+
+interface UseWhatsAppMessageReturn {
+  gerarMensagem: (formData: OrderFormData, itens: ItemPedido[], subtotal: number) => string
+  gerarUrl: (formData: OrderFormData, itens: ItemPedido[], subtotal: number) => string
+}
+
+export function useWhatsAppMessage(): UseWhatsAppMessageReturn {
+  const gerarMensagem = useCallback((formData: OrderFormData, itens: ItemPedido[], subtotal: number): string => {
+    const linhas: string[] = []
+
+    linhas.push(`🛒 Pedido ${CONFIG.storeName}`)
+    linhas.push('')
+
+    linhas.push('📦 Itens:')
+    for (const item of itens) {
+      linhas.push(`- ${item.quantidade}x ${item.nome} - ${formatarPreco(item.precoTotal)}`)
+    }
+    linhas.push('')
+
+    linhas.push(`💰 Subtotal: ${formatarPreco(subtotal)}`)
+    linhas.push('')
+
+    if (formData.tipoPedido === 'retirada') {
+      linhas.push('📍 Retirada')
+      linhas.push(`Endereço: ${CONFIG.pickupAddress}`)
+    } else {
+      linhas.push('📍 Delivery')
+      linhas.push(`Endereço: ${formData.endereco}`)
+      if (formData.pontoReferencia) {
+        linhas.push(`Ponto de referência: ${formData.pontoReferencia}`)
+      }
+    }
+    linhas.push(`Contato: ${formData.contato}`)
+    linhas.push('')
+
+    if (formData.tipoPedido === 'delivery' && formData.metodoPagamento) {
+      const metodoFormatado = formData.metodoPagamento.charAt(0).toUpperCase() + formData.metodoPagamento.slice(1)
+      linhas.push(`💳 Pagamento: ${metodoFormatado}`)
+      if (formData.metodoPagamento === 'dinheiro') {
+        if (formData.troco.trim()) {
+          const valorTroco = parseFloat(formData.troco.replace(',', '.'))
+          linhas.push(`Troco para: ${formatarPreco(valorTroco)}`)
+        } else {
+          linhas.push('Troco: Não precisa de troco')
+        }
+      }
+      linhas.push('')
+    }
+
+    linhas.push(`👤 Nome: ${formData.nome}`)
+    linhas.push(`📞 Contato: ${formData.contato}`)
+
+    if (formData.observacoes.trim()) {
+      linhas.push(`📝 Obs: ${formData.observacoes.trim()}`)
+    }
+
+    return linhas.join('\n')
+  }, [])
+
+  const gerarUrl = useCallback((formData: OrderFormData, itens: ItemPedido[], subtotal: number): string => {
+    const mensagem = gerarMensagem(formData, itens, subtotal)
+    const mensagemCodificada = encodeURIComponent(mensagem)
+    return `https://wa.me/${CONFIG.whatsappNumber}?text=${mensagemCodificada}`
+  }, [gerarMensagem])
+
+  return {
+    gerarMensagem,
+    gerarUrl,
+  }
+}
