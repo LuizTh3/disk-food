@@ -1,6 +1,6 @@
 :root {
-  --color-primary: #e11d48;
-  --color-secondary: #fb7185;
+  --color-primary: #024b06;
+  --color-secondary: #f6d70a;
   --color-background: #fafafa;
   --color-card-bg: #ffffff;
   --color-sidebar-bg: #ffffff;
@@ -13,8 +13,8 @@
 }
 
 html.dark {
-  --color-primary: #f43f5e;
-  --color-secondary: #fb7185;
+  --color-primary: #138534;
+  --color-secondary: #d8bc0a;
   --color-background: #0f172a;
   --color-card-bg: #1e293b;
   --color-sidebar-bg: #1e293b;
