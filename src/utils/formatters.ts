@@ -15,7 +15,7 @@ export function formatarPreco(valor: number): string {
 }
 
 /**
- * Aplica máscara de telefone no formato 68 9XXXX-XXXX.
+ * Aplica máscara de telefone no formato 68 99999-9999.
  * Aceita apenas dígitos como entrada.
  */
 export function aplicarMascaraTelefone(valor: string): string {
@@ -27,11 +27,11 @@ export function aplicarMascaraTelefone(valor: string): string {
     return ddd
   }
 
-  if (digitos.length <= 7) {
-    return `${ddd} ${resto.slice(0, 4)}`
+  if (digitos.length <= 6) {
+    return `${ddd} ${resto.slice(0, 5)}`
   }
 
-  return `${ddd} ${resto.slice(0, 4)}-${resto.slice(4, 8)}`
+  return `${ddd} ${resto.slice(0, 5)}-${resto.slice(5, 9)}`
 }
 
 /**
