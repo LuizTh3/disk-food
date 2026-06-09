@@ -32,4 +32,4 @@
 ## Notes
 
 - Todas as clarificações foram resolvidas. FR-013 definido: customização de cores via variáveis no código-fonte (tema hardcoded).
-- Especificação pronta para próxima fase (/speckit.clarify ou /speckit.plan).
+- Plano de implementação gerado em 2026-06-08. Artefatos: plan.md, research.md, data-model.md, quickstart.md, contracts/.
