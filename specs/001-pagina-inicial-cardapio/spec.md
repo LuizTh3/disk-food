@@ -37,7 +37,7 @@ O cliente navega pelas categorias do cardápio e visualiza os itens agrupados po
 
 1. **Given** o cliente está na página inicial, **When** visualiza a seção de categorias, **Then** as tags das categorias (ex.: Sorvetes, Picolés) são exibidas horizontalmente abaixo do header.
 2. **Given** o cliente toca em uma tag de categoria, **When** a ação é realizada, **Then** a página rola suavemente até a seção dos itens daquela categoria.
-3. **Given** o cliente rola a página manualmente, **When** passa por uma categoria, **Then** os itens estão agrupados abaixo do título da categoria correspondente.
+3. **Given** o cliente rola a página manualmente, **When** passa por uma categoria, **Then** os itens estão agrupados abaixo do título da categoria correspondente e a tag da categoria ativa é destacada na barra de categorias.
 
 ---
 
@@ -75,9 +75,9 @@ O cliente acessa o menu lateral através do ícone hambúrguer para navegar à o
 
 ### Edge Cases
 
-- O que acontece quando não há itens cadastrados em uma categoria? A seção da categoria deve ser ocultada ou exibir mensagem indicando indisponibilidade?
+- O que acontece quando não há itens cadastrados em uma categoria? Categorias sem itens são ocultadas; suas tags não aparecem na barra de categorias.
 - Como o sistema lida com falha ao carregar a imagem de perfil do estabelecimento? Deve exibir um placeholder padrão.
-- Qual o comportamento do carrinho flutuante quando a quantidade total de itens é 0? O ícone deve permanecer visível com contador em 0 ou ser ocultado?
+- Qual o comportamento do carrinho flutuante quando a quantidade total de itens é 0? O ícone é oculto quando não há itens; aparece apenas ao adicionar o primeiro item.
 - Como o sistema se comporta se o usuário redimensionar a janela no desktop durante a navegação? O layout deve se adaptar sem perda de funcionalidade.
 
 ## Requirements *(mandatory)*
@@ -93,7 +93,7 @@ O cliente acessa o menu lateral através do ícone hambúrguer para navegar à o
 - **FR-007**: Os itens devem ser agrupados por categoria, com o título da categoria seguido dos itens abaixo.
 - **FR-008**: Cada item deve exibir botões de adicionar (+) e remover (-) quantidade.
 - **FR-009**: O botão de remover (-) só deve ser exibido quando a quantidade adicionada do item for maior ou igual a 1.
-- **FR-010**: O carrinho deve ser representado por um ícone flutuante no canto inferior direito da tela, acompanhando a rolagem da página.
+- **FR-010**: O carrinho deve ser representado por um ícone flutuante no canto inferior direito da tela, acompanhando a rolagem da página. O ícone é visível apenas quando houver pelo menos 1 item selecionado.
 - **FR-011**: O ícone do carrinho flutuante deve exibir a quantidade total de itens adicionados em formato numérico inteiro.
 - **FR-012**: O design deve ser responsivo, adaptando-se a mobile, tablet e desktop com largura mínima de 340px.
 - **FR-013**: O sistema deve permitir a customização de cores principais, secundárias e de fundo do menu lateral através de variáveis no código-fonte (tema hardcoded).
@@ -115,6 +115,15 @@ O cliente acessa o menu lateral através do ícone hambúrguer para navegar à o
 - **SC-004**: A adição e remoção de itens no carrinho refletem imediatamente na contagem do ícone flutuante, com latência percebida menor que 200ms.
 - **SC-005**: O menu lateral expande e colapsa em menos de 300ms.
 - **SC-006**: O cliente consegue adicionar itens ao carrinho com no máximo 3 toques por item.
+
+## Clarifications
+
+### Session 2026-06-08
+
+- Q: O carrinho deve persistir entre recarregamentos de página? → A: Sim, persistir em `localStorage` — itens se mantêm entre recarregamentos e sessões do mesmo navegador (Opção A).
+- Q: Como lidar com estados de carregamento e categorias sem itens? → A: Exibir skeleton loaders durante o carregamento e ocultar categorias vazias (tags de categorias sem itens não aparecem) (Opção A).
+- Q: Qual o comportamento do carrinho flutuante quando a quantidade total de itens é 0? → A: O ícone do carrinho flutuante é oculto quando a quantidade total de itens é 0; aparece apenas após adicionar o primeiro item (Opção B).
+- Q: A tag da categoria deve ser destacada durante a rolagem manual? → A: Sim, destacar a tag da categoria ativa conforme o usuário rola manualmente pela página (Opção A).
 
 ## Assumptions
 
