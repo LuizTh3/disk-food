@@ -1,0 +1,7 @@
+/* Google Fonts: Inter + Sora */
+/* Configuradas via <link> no index.html para melhor performance */
+/* Este arquivo serve para fallback ou ajustes adicionais */
+
+html {
+  font-family: 'Inter', system-ui, sans-serif;
+}

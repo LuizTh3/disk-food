@@ -26,13 +26,13 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create Vite + React + TypeScript project in root directory
-- [ ] T002 [P] Install and configure Tailwind CSS in `tailwind.config.js` and `src/index.css`
-- [ ] T003 [P] Configure Google Fonts (Inter + Sora) in `src/styles/fonts.css`
-- [ ] T004 [P] Configure React Router DOM with routes `/` in `src/App.tsx`
-- [ ] T005 [P] Install Zustand dependency
-- [ ] T006 [P] Configure `tsconfig.json` with strict mode and path aliases (`@/components`, `@/store`, etc.)
-- [ ] T007 [P] Install and configure Vitest + React Testing Library for testing
+- [x] T001 Create Vite + React + TypeScript project in root directory
+- [x] T002 [P] Install and configure Tailwind CSS in `tailwind.config.js` and `src/index.css`
+- [x] T003 [P] Configure Google Fonts (Inter + Sora) in `src/styles/fonts.css`
+- [x] T004 [P] Configure React Router DOM with routes `/` in `src/App.tsx`
+- [x] T005 [P] Install Zustand dependency
+- [x] T006 [P] Configure `tsconfig.json` with strict mode and path aliases (`@/components`, `@/store`, etc.)
+- [x] T007 [P] Install and configure Vitest + React Testing Library for testing
 
 **Checkpoint**: Build succeeds (`npm run build`) and dev server starts (`npm run dev`)
 
@@ -44,14 +44,14 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T008 [P] Create TypeScript types in `src/types/index.ts` (Estabelecimento, Categoria, ItemCardapio, ItemCarrinho)
-- [ ] T009 [P] Create mock data files `src/data/store.json` and `src/data/menu.json` with sample data
-- [ ] T010 [P] Create theme CSS variables in `src/styles/theme.css` (primary, secondary, background, sidebar-bg)
-- [ ] T011 Create Zustand cart store in `src/store/cartStore.ts` with add/remove/clear and localStorage persistence
-- [ ] T012 [P] Create `useLocalStorage` hook in `src/hooks/useLocalStorage.ts`
-- [ ] T013 [P] Create `useScrollSpy` hook in `src/hooks/useScrollSpy.ts` (IntersectionObserver-based)
-- [ ] T014 [P] Create `useStoreData` hook in `src/hooks/useStoreData.ts` to load mock JSON data
-- [ ] T015 Create layout wrapper in `src/components/Layout.tsx` for responsive max-width and mobile-first padding
+- [x] T008 [P] Create TypeScript types in `src/types/index.ts` (Estabelecimento, Categoria, ItemCardapio, ItemCarrinho)
+- [x] T009 [P] Create mock data files `src/data/store.json` and `src/data/menu.json` with sample data
+- [x] T010 [P] Create theme CSS variables in `src/styles/theme.css` (primary, secondary, background, sidebar-bg)
+- [x] T011 Create Zustand cart store in `src/store/cartStore.ts` with add/remove/clear and localStorage persistence
+- [x] T012 [P] Create `useLocalStorage` hook in `src/hooks/useLocalStorage.ts`
+- [x] T013 [P] Create `useScrollSpy` hook in `src/hooks/useScrollSpy.ts` (IntersectionObserver-based)
+- [x] T014 [P] Create `useStoreData` hook in `src/hooks/useStoreData.ts` to load mock JSON data
+- [x] T015 Create layout wrapper in `src/components/Layout.tsx` for responsive max-width and mobile-first padding
 
 **Checkpoint**: Foundation ready — types, data, store, hooks, and layout verified
 
@@ -65,9 +65,9 @@
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Create `Header` component in `src/components/Header.tsx` (imagem de perfil com `alt`, título, subtítulo, área de info)
-- [ ] T017 [P] [US1] Create `StoreInfoModal` component in `src/components/StoreInfoModal.tsx` (overlay com `role="dialog"`, `aria-modal="true"`, botão fechar com `aria-label`)
-- [ ] T018 [US1] Integrate `Header` and `StoreInfoModal` into `src/pages/HomePage.tsx` with state toggle
+- [x] T016 [P] [US1] Create `Header` component in `src/components/Header.tsx` (imagem de perfil com `alt`, título, subtítulo, área de info)
+- [x] T017 [P] [US1] Create `StoreInfoModal` component in `src/components/StoreInfoModal.tsx` (overlay com `role="dialog"`, `aria-modal="true"`, botão fechar com `aria-label`)
+- [x] T018 [US1] Integrate `Header` and `StoreInfoModal` into `src/pages/HomePage.tsx` with state toggle
 
 **Checkpoint**: User Story 1 should be fully functional and testable independently
 
@@ -81,12 +81,12 @@
 
 ### Implementation for User Story 2
 
-- [ ] T019 [P] [US2] Create `CategoryTags` component in `src/components/CategoryTags.tsx` (sticky bar, pills, active state, `role="tablist"`, `aria-selected`)
-- [ ] T020 [P] [US2] Create `ItemCard` component in `src/components/ItemCard.tsx` (imagem com `alt`, nome, descrição, preço, controles com `aria-label`)
-- [ ] T021 [P] [US2] Create `CategorySection` component in `src/components/CategorySection.tsx` (título + lista de ItemCards)
-- [ ] T022 [P] [US2] Create `SkeletonLoader` component in `src/components/SkeletonLoader.tsx` (placeholder para cards e header)
-- [ ] T023 [US2] Integrate `CategoryTags`, `CategorySection`, and `SkeletonLoader` into `src/pages/HomePage.tsx`
-- [ ] T024 [US2] Wire scroll spy logic in `HomePage` to update active category on manual scroll
+- [x] T019 [P] [US2] Create `CategoryTags` component in `src/components/CategoryTags.tsx` (sticky bar, pills, active state, `role="tablist"`, `aria-selected`)
+- [x] T020 [P] [US2] Create `ItemCard` component in `src/components/ItemCard.tsx` (imagem com `alt`, nome, descrição, preço, controles com `aria-label`)
+- [x] T021 [P] [US2] Create `CategorySection` component in `src/components/CategorySection.tsx` (título + lista de ItemCards)
+- [x] T022 [P] [US2] Create `SkeletonLoader` component in `src/components/SkeletonLoader.tsx` (placeholder para cards e header)
+- [x] T023 [US2] Integrate `CategoryTags`, `CategorySection`, and `SkeletonLoader` into `src/pages/HomePage.tsx`
+- [x] T024 [US2] Wire scroll spy logic in `HomePage` to update active category on manual scroll
 
 **Checkpoint**: User Stories 1 AND 2 should both work independently
 
@@ -100,9 +100,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T025 [P] [US3] Create `FloatingCart` component in `src/components/FloatingCart.tsx` (fixed icon + badge, `aria-label` no botão)
-- [ ] T026 [US3] Wire `ItemCard` controls (+/-) to `cartStore` actions in `src/components/ItemCard.tsx`
-- [ ] T027 [US3] Integrate `FloatingCart` into `src/pages/HomePage.tsx` with visibility logic (quantidade > 0)
+- [x] T025 [P] [US3] Create `FloatingCart` component in `src/components/FloatingCart.tsx` (fixed icon + badge, `aria-label` no botão)
+- [x] T026 [US3] Wire `ItemCard` controls (+/-) to `cartStore` actions in `src/components/ItemCard.tsx`
+- [x] T027 [US3] Integrate `FloatingCart` into `src/pages/HomePage.tsx` with visibility logic (quantidade > 0)
 
 **Checkpoint**: User Stories 1, 2, AND 3 should all work independently
 
@@ -116,9 +116,9 @@
 
 ### Implementation for User Story 4
 
-- [ ] T028 [P] [US4] Create `Sidebar` component in `src/components/Sidebar.tsx` (overlay, slide panel, menu items, `role="navigation"`, `aria-label`)
-- [ ] T029 [US4] Integrate `Sidebar` toggle into `src/components/Header.tsx` (hamburger icon)
-- [ ] T030 [US4] Wire close behavior (backdrop click, close button) in `src/components/Sidebar.tsx`
+- [x] T028 [P] [US4] Create `Sidebar` component in `src/components/Sidebar.tsx` (overlay, slide panel, menu items, `role="navigation"`, `aria-label`)
+- [x] T029 [US4] Integrate `Sidebar` toggle into `src/components/Header.tsx` (hamburger icon)
+- [x] T030 [US4] Wire close behavior (backdrop click, close button) in `src/components/Sidebar.tsx`
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -128,15 +128,15 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T031 [P] Responsive design audit: verify breakpoints (340px, 640px, 1024px) in `src/styles/theme.css` and components
-- [ ] T032 [P] Accessibility audit: verify `alt` on images, `aria-label` on buttons, `aria-selected` on category tags, `role="dialog"` on modal, `role="navigation"` on sidebar, contrast 4.5:1
-- [ ] T033 [P] Performance optimization: lazy load item images with `loading="lazy"` in `src/components/ItemCard.tsx`
-- [ ] T034 [P] Polish animations: ensure transitions ≤ 300ms (menu, modal, cart) in component styles
-- [ ] T035 [P] Test `useScrollSpy` hook in `src/hooks/__tests__/useScrollSpy.test.ts`
-- [ ] T036 [P] Test `cartStore` logic in `src/store/__tests__/cartStore.test.ts`
-- [ ] T037 Run quickstart.md validation scenarios and fix any issues
-- [ ] T038 Review code for hardcoded secrets, `*` imports, leftover debug statements; ensure docstrings in pt-BR
-- [ ] T039 Update `AGENTS.md` references if needed
+- [x] T031 [P] Responsive design audit: verify breakpoints (340px, 640px, 1024px) in `src/styles/theme.css` and components
+- [x] T032 [P] Accessibility audit: verify `alt` on images, `aria-label` on buttons, `aria-selected` on category tags, `role="dialog"` on modal, `role="navigation"` on sidebar, contrast 4.5:1
+- [x] T033 [P] Performance optimization: lazy load item images with `loading="lazy"` in `src/components/ItemCard.tsx`
+- [x] T034 [P] Polish animations: ensure transitions ≤ 300ms (menu, modal, cart) in component styles
+- [x] T035 [P] Test `useScrollSpy` hook in `src/hooks/__tests__/useScrollSpy.test.ts`
+- [x] T036 [P] Test `cartStore` logic in `src/store/__tests__/cartStore.test.ts`
+- [x] T037 Run quickstart.md validation scenarios and fix any issues
+- [x] T038 Review code for hardcoded secrets, `*` imports, leftover debug statements; ensure docstrings in pt-BR
+- [x] T039 Update `AGENTS.md` references if needed
 
 ---
 

@@ -1,0 +1,13 @@
+:root {
+  --color-primary: #e11d48;
+  --color-secondary: #fb7185;
+  --color-background: #fafafa;
+  --color-card-bg: #ffffff;
+  --color-sidebar-bg: #ffffff;
+  --color-text-primary: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-placeholder-bg: #e5e7eb;
+  --color-border: #e5e7eb;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+}

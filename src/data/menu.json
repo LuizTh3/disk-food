@@ -1,0 +1,118 @@
+{
+  "estabelecimento": {
+    "id": "disk-food-001",
+    "nome": "DiskFood",
+    "subtitulo": "O melhor da sua cidade, entregue com carinho",
+    "imagemPerfil": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&h=200&fit=crop",
+    "horarioFuncionamento": "Segunda a Sábado: 10h às 22h | Domingo: 14h às 20h",
+    "informacoes": "Rua das Delícias, 123 - Centro\nTelefone: (11) 99999-9999"
+  },
+  "categorias": [
+    { "id": "sorvetes", "nome": "Sorvetes", "ordem": 1 },
+    { "id": "picoles", "nome": "Picolés", "ordem": 2 },
+    { "id": "milk-shakes", "nome": "Milk Shakes", "ordem": 3 },
+    { "id": "acai", "nome": "Açaí", "ordem": 4 },
+    { "id": "bebidas", "nome": "Bebidas", "ordem": 5 }
+  ],
+  "itens": [
+    {
+      "id": "sorvete-1",
+      "categoriaId": "sorvetes",
+      "nome": "Sorvete de Chocolate Belga",
+      "descricao": "Cremoso sorvete de chocolate belga com calda especial",
+      "preco": 18.90,
+      "imagem": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "sorvete-2",
+      "categoriaId": "sorvetes",
+      "nome": "Sorvete de Morango",
+      "descricao": "Sorvete artesanal de morango com pedaços de fruta",
+      "preco": 16.90,
+      "imagem": "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "sorvete-3",
+      "categoriaId": "sorvetes",
+      "nome": "Sorvete de Flocos",
+      "descricao": "Clássico sorvete de flocos com chocolate crocante",
+      "preco": 15.90,
+      "imagem": "https://images.unsplash.com/photo-1570197788417-1e36a19984b4?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "picole-1",
+      "categoriaId": "picoles",
+      "nome": "Picolé de Frutas Vermelhas",
+      "descricao": "Picolé refrescante com mix de frutas vermelhas",
+      "preco": 8.90,
+      "imagem": "https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "picole-2",
+      "categoriaId": "picoles",
+      "nome": "Picolé de Coco",
+      "descricao": "Picolé cremoso de coco com leite condensado",
+      "preco": 7.90,
+      "imagem": "https://images.unsplash.com/photo-1528476518058-11b8ab2e6c0e?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "milk-shake-1",
+      "categoriaId": "milk-shakes",
+      "nome": "Milk Shake de Ovomaltine",
+      "descricao": "Milk shake cremoso com Ovomaltine e chantilly",
+      "preco": 22.90,
+      "imagem": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "milk-shake-2",
+      "categoriaId": "milk-shakes",
+      "nome": "Milk Shake de Oreo",
+      "descricao": "Milk shake com biscoitos Oreo triturados",
+      "preco": 21.90,
+      "imagem": "https://images.unsplash.com/photo-1579954115545-a95581f2d7c3?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "acai-1",
+      "categoriaId": "acai",
+      "nome": "Açaí Tradicional",
+      "descricao": "Açaí na tigela com granola e banana",
+      "preco": 19.90,
+      "imagem": "https://images.unsplash.com/photo-1615485500834-bc10199bc27e?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "acai-2",
+      "categoriaId": "acai",
+      "nome": "Açaí Premium",
+      "descricao": "Açaí com mix de frutas, leite em pó e leite condensado",
+      "preco": 24.90,
+      "imagem": "https://images.unsplash.com/photo-1615485500834-bc10199bc27e?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "bebida-1",
+      "categoriaId": "bebidas",
+      "nome": "Suco de Laranja Natural",
+      "descricao": "Suco de laranja natural espremido na hora",
+      "preco": 12.90,
+      "imagem": "https://images.unsplash.com/photo-1613478223719-2eb74803e3a3?w=400&h=300&fit=crop",
+      "disponivel": true
+    },
+    {
+      "id": "bebida-2",
+      "categoriaId": "bebidas",
+      "nome": "Refrigerante",
+      "descricao": "Coca-Cola, Guaraná ou Sprite",
+      "preco": 8.90,
+      "imagem": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&h=300&fit=crop",
+      "disponivel": true
+    }
+  ]
+}
