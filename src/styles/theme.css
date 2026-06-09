@@ -11,3 +11,17 @@
   --color-success: #22c55e;
   --color-warning: #f59e0b;
 }
+
+html.dark {
+  --color-primary: #f43f5e;
+  --color-secondary: #fb7185;
+  --color-background: #0f172a;
+  --color-card-bg: #1e293b;
+  --color-sidebar-bg: #1e293b;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-placeholder-bg: #334155;
+  --color-border: #334155;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+}

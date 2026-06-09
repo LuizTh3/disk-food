@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Store, Clock } from 'lucide-react'
+import { Store, Clock, Sun, Moon } from 'lucide-react'
 import { Estabelecimento } from '../types'
 import { StoreInfoModal } from './StoreInfoModal'
 import { Sidebar } from './Sidebar'
+import { useTheme } from '../hooks/useTheme'
 
 interface HeaderProps {
   estabelecimento: Estabelecimento
@@ -11,18 +12,32 @@ interface HeaderProps {
 export function Header({ estabelecimento }: HeaderProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const { theme, toggle } = useTheme()
 
   return (
     <>
-      <header className="bg-[var(--color-card-bg)] shadow-sm">
-        {/* Menu hamburguer */}
+      <header className="bg-[var(--color-card-bg)] shadow-sm transition-colors duration-300">
+        {/* Barra superior: menu + botão de tema */}
         <div className="flex items-center justify-between px-4 py-3">
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-[var(--color-placeholder-bg)] transition-colors"
             aria-label="Abrir menu"
           >
             <Store className="w-6 h-6 text-[var(--color-primary)]" />
+          </button>
+
+          <button
+            onClick={toggle}
+            className="p-2 rounded-lg hover:bg-[var(--color-placeholder-bg)] transition-colors"
+            aria-label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
+            title={theme === 'light' ? 'Tema escuro' : 'Tema claro'}
+          >
+            {theme === 'light' ? (
+              <Moon className="w-5 h-5 text-[var(--color-text-secondary)]" />
+            ) : (
+              <Sun className="w-5 h-5 text-[var(--color-warning)]" />
+            )}
           </button>
         </div>
 

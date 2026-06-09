@@ -9,7 +9,11 @@ interface CategoryTagsProps {
 export function CategoryTags({ categorias, activeId, onSelect }: CategoryTagsProps) {
   return (
     <div className="flex gap-2 px-4 py-3 overflow-x-auto scrollbar-hide">
-      <div className="flex gap-2" role="tablist" aria-label="Categorias do cardápio">
+      <div
+        className="flex gap-2 sm:justify-center w-full"
+        role="tablist"
+        aria-label="Categorias do cardápio"
+      >
         {categorias.map((categoria) => {
           const isActive = activeId === categoria.id
           return (
