@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Store, Clock, Sun, Moon } from 'lucide-react'
+import { Menu, Clock, Sun, Moon } from 'lucide-react'
 import { Estabelecimento } from '../types'
 import { StoreInfoModal } from './StoreInfoModal'
 import { Sidebar } from './Sidebar'
@@ -24,7 +24,7 @@ export function Header({ estabelecimento }: HeaderProps) {
             className="p-2 rounded-lg hover:bg-[var(--color-placeholder-bg)] transition-colors"
             aria-label="Abrir menu"
           >
-            <Store className="w-6 h-6 text-[var(--color-primary)]" />
+            <Menu className="w-6 h-6 text-[var(--color-primary)]" />
           </button>
 
           <button
