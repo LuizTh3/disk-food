@@ -15,6 +15,17 @@ export default function HomePage() {
   const itensCarrinho = useCartStore((state) => state.itens)
   const quantidadeTotal = itensCarrinho.reduce((acc, item) => acc + item.quantidade, 0)
 
+  // Calcular categoryIds de forma segura antes de qualquer early return
+  // para garantir que useScrollSpy seja chamado consistentemente em toda renderização
+  const categoryIds = data
+    ? data.categorias
+        .filter((cat) => data.itens.some((item) => item.categoriaId === cat.id && item.disponivel))
+        .sort((a, b) => a.ordem - b.ordem)
+        .map((cat) => cat.id)
+    : []
+
+  const spyActiveId = useScrollSpy(categoryIds)
+
   if (!data) {
     return (
       <Layout>
@@ -36,9 +47,6 @@ export default function HomePage() {
   const categoriasComItens = categorias
     .filter((cat) => itens.some((item) => item.categoriaId === cat.id && item.disponivel))
     .sort((a, b) => a.ordem - b.ordem)
-
-  const categoryIds = categoriasComItens.map((cat) => cat.id)
-  const spyActiveId = useScrollSpy(categoryIds)
 
   const handleCategoryClick = (categoryId: string) => {
     setActiveCategory(categoryId)
