@@ -1,0 +1,69 @@
+import { Pedido } from '../../types'
+
+interface AdminPedidoCardProps {
+  pedido: Pedido
+  onExpandir: () => void
+}
+
+const statusLabels: Record<string, string> = {
+  aguardando: 'Aguardando',
+  em_preparo: 'Em preparo',
+  saiu_para_entrega: 'Saiu para entrega',
+  pronto_para_retirada: 'Pronto para retirada',
+  entregue: 'Entregue',
+  retirado: 'Retirado',
+  cancelado: 'Cancelado',
+}
+
+const statusColors: Record<string, string> = {
+  aguardando: 'bg-yellow-100 text-yellow-800',
+  em_preparo: 'bg-blue-100 text-blue-800',
+  saiu_para_entrega: 'bg-purple-100 text-purple-800',
+  pronto_para_retirada: 'bg-purple-100 text-purple-800',
+  entregue: 'bg-green-100 text-green-800',
+  retirado: 'bg-green-100 text-green-800',
+  cancelado: 'bg-red-100 text-red-800',
+}
+
+export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
+  const resumoItens = pedido.itens
+    .map((item) => `${item.quantidade}x ${item.nome}`)
+    .join(', ')
+
+  return (
+    <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl p-4 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <h3 className="font-bold text-[var(--admin-text)]">
+            Pedido #{pedido.numeroPedido || '-'}
+          </h3>
+          <p className="text-sm text-[var(--admin-text-secondary)]">
+            {new Date(pedido.createdAt).toLocaleString('pt-BR')}
+          </p>
+        </div>
+        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[pedido.status] || 'bg-gray-100 text-gray-800'}`}>
+          {statusLabels[pedido.status] || pedido.status}
+        </span>
+      </div>
+
+      <div className="space-y-1 mb-3">
+        <p className="text-sm text-[var(--admin-text)]">
+          <span className="font-medium">Cliente:</span> {pedido.itens.length > 0 ? '---' : '---'}
+        </p>
+        <p className="text-sm text-[var(--admin-text-secondary)] line-clamp-1">
+          {resumoItens}
+        </p>
+        <p className="text-sm font-semibold text-[var(--admin-text)]">
+          Total: R$ {pedido.total.toFixed(2).replace('.', ',')}
+        </p>
+      </div>
+
+      <button
+        onClick={onExpandir}
+        className="w-full py-2 px-4 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
+      >
+        Expandir
+      </button>
+    </div>
+  )
+}

@@ -70,3 +70,110 @@ export interface ValidationResult {
   isValid: boolean
   errors: Record<string, string>
 }
+
+/**
+ * Tipos do painel administrativo.
+ */
+
+export interface EstabelecimentoAdmin {
+  id: string
+  nome: string
+  subcategorias: string[]
+  horarioFuncionamento: string
+  enderecoRetirada: string
+  whatsapp: string
+  imagemUrl?: string
+}
+
+export interface Categoria {
+  id: string
+  nome: string
+  ordem: number
+}
+
+export interface Produto {
+  id: string
+  nome: string
+  descricao?: string
+  categoriaId: string
+  temVariacoes: boolean
+  precoUnico?: number | null
+  variacoes: Variacao[]
+  imagemUrl?: string
+  ativo: boolean
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface Variacao {
+  quantidade: number
+  unidade: 'ml' | 'g' | 'mg' | 'L' | 'unidade' | 'bolas'
+  preco: number
+}
+
+export type UnidadeMedida = 'ml' | 'g' | 'mg' | 'L' | 'unidade' | 'bolas'
+
+export interface ImageUploadResult {
+  url: string
+  success: boolean
+  error?: string
+}
+
+/**
+ * Tipos de usuário e pedidos.
+ */
+
+export interface Endereco {
+  logradouro: string
+  numero: string
+  complemento?: string
+  bairro: string
+  cidade: string
+  referencia?: string
+}
+
+export interface Usuario {
+  uid: string
+  nome: string
+  telefone: string
+  endereco?: Endereco
+  createdAt?: Date
+  updatedAt?: Date
+}
+
+export type StatusPedido =
+  | 'aguardando'
+  | 'em_preparo'
+  | 'saiu_para_entrega'
+  | 'pronto_para_retirada'
+  | 'entregue'
+  | 'retirado'
+  | 'cancelado'
+
+export interface ItemPedidoFirestore {
+  produtoId: string
+  nome: string
+  imagemUrl?: string
+  precoUnitario: number
+  quantidade: number
+  precoTotal: number
+}
+
+export interface Pedido {
+  id: string
+  usuarioId: string
+  numeroPedido?: number
+  itens: ItemPedidoFirestore[]
+  subtotal: number
+  taxaEntrega: number
+  total: number
+  formaPagamento: MetodoPagamento
+  modalidade: TipoPedido
+  enderecoEntrega?: Endereco | null
+  status: StatusPedido
+  motivoCancelamento?: string
+  observacoes?: string
+  troco?: string
+  createdAt: Date
+  updatedAt: Date
+}

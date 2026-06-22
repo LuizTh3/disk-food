@@ -1,49 +1,67 @@
 /**
- * Funções utilitárias de formatação.
+ * Utilitários de formatação para o painel administrativo.
  */
 
-import { CONFIG } from '../constants/config'
-
-/**
- * Formata um valor numérico como preço em reais.
- */
-export function formatarPreco(valor: number): string {
-  return new Intl.NumberFormat(CONFIG.locale, {
+export const formatarPreco = (preco: number): string => {
+  return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
-    currency: CONFIG.currency,
-  }).format(valor)
+    currency: 'BRL',
+  }).format(preco)
 }
 
-/**
- * Aplica máscara de telefone no formato 68 99999-9999.
- * Aceita apenas dígitos como entrada.
- */
-export function aplicarMascaraTelefone(valor: string): string {
-  const digitos = valor.replace(/\D/g, '')
-  const ddd = digitos.slice(0, 2)
-  const resto = digitos.slice(2)
-
-  if (digitos.length <= 2) {
-    return ddd
-  }
-
-  if (digitos.length <= 6) {
-    return `${ddd} ${resto.slice(0, 5)}`
-  }
-
-  return `${ddd} ${resto.slice(0, 5)}-${resto.slice(5, 9)}`
+export const formatarTamanho = (quantidade: number, unidade: string): string => {
+  return `${quantidade}${unidade}`
 }
 
-/**
- * Extrai apenas os dígitos de uma string de telefone.
- */
-export function extrairDigitosTelefone(valor: string): string {
+export const aplicarMascaraTelefone = (valor: string): string => {
+  const digitos = valor.replace(/\D/g, '').slice(0, 11)
+  if (digitos.length <= 2) return digitos
+  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7, 11)}`
+}
+
+export const extrairDigitosTelefone = (valor: string): string => {
   return valor.replace(/\D/g, '')
 }
 
-/**
- * Formata o subtotal como string legível.
- */
-export function formatarSubtotal(valor: number): string {
-  return `Subtotal: ${formatarPreco(valor)}`
+export const formatarFaixaPreco = (variacoes: { preco: number }[]): string => {
+  if (!variacoes || variacoes.length === 0) return ''
+
+  const precos = variacoes.map((v) => v.preco)
+  const min = Math.min(...precos)
+  const max = Math.max(...precos)
+
+  if (min === max) {
+    return formatarPreco(min)
+  }
+
+  return `${formatarPreco(min)} – ${formatarPreco(max)}`
+}
+
+export const formatarCelularE164 = (valor: string): string => {
+  const digitos = valor.replace(/\D/g, '')
+  return `+55${digitos}`
+}
+
+export const formatarDataPedido = (data: Date): string => {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(data)
+}
+
+export const formatarStatusPedido = (status: string): string => {
+  const mapa: Record<string, string> = {
+    recebido: 'Recebido',
+    em_preparo: 'Em preparo',
+    saiu_para_entrega: 'Saiu para entrega',
+    pronto_para_retirada: 'Pronto para retirada',
+    entregue: 'Entregue',
+    retirado: 'Retirado',
+    cancelado: 'Cancelado',
+  }
+  return mapa[status] || status
 }

@@ -1,12 +1,27 @@
-import { X, Home } from 'lucide-react'
+import { X, Home, Package } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { useUserStore } from '../store/userStore'
 
 interface SidebarProps {
   isOpen: boolean
   onClose: () => void
+  onOpenLogin?: () => void
 }
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, onOpenLogin }: SidebarProps) {
+  const navigate = useNavigate()
+  const isLoggedIn = useUserStore((state) => state.isLoggedIn)
+
   if (!isOpen) return null
+
+  const handlePedidosClick = () => {
+    onClose()
+    if (!isLoggedIn && onOpenLogin) {
+      onOpenLogin()
+    } else {
+      navigate('/pedidos')
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50">
@@ -43,7 +58,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        <div className="p-4">
+        <div className="p-4 space-y-2">
           <a
             href="/"
             className="flex items-center gap-3 px-4 py-3 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-medium transition-colors"
@@ -52,6 +67,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <Home className="w-5 h-5" />
             <span>Início</span>
           </a>
+
+          <button
+            onClick={handlePedidosClick}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[var(--color-primary)]/5 text-[var(--color-text-primary)] font-medium transition-colors text-left"
+          >
+            <Package className="w-5 h-5" />
+            <span>Pedidos</span>
+          </button>
         </div>
       </nav>
     </div>

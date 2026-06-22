@@ -1,0 +1,21 @@
+/* Tema claro admin */
+html.admin-theme {
+  --admin-bg: #ffffff;
+  --admin-surface: #f9fafb;
+  --admin-text: #111827;
+  --admin-text-secondary: #6b7280;
+  --admin-border: #e5e7eb;
+  --admin-primary: #2563eb;
+  --admin-primary-hover: #1d4ed8;
+}
+
+/* Tema escuro admin */
+html.admin-theme.dark {
+  --admin-bg: #0f172a;
+  --admin-surface: #1e293b;
+  --admin-text: #f1f5f9;
+  --admin-text-secondary: #94a3b8;
+  --admin-border: #334155;
+  --admin-primary: #3b82f6;
+  --admin-primary-hover: #60a5fa;
+}

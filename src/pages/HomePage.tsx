@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Header } from '../components/Header'
 import { CategoryTags } from '../components/CategoryTags'
 import { CategorySection } from '../components/CategorySection'
@@ -12,16 +12,33 @@ import { PickupForm } from '../components/PickupForm'
 import { DeliveryForm } from '../components/DeliveryForm'
 import { PaymentSelector } from '../components/PaymentSelector'
 import { CustomerInfo } from '../components/CustomerInfo'
-import { useStoreData } from '../hooks/useStoreData'
+import { LoginModal } from '../components/LoginModal'
+import { OrderConfirmationModal } from '../components/OrderConfirmationModal'
+import { usePublicData } from '../hooks/usePublicData'
 import { useScrollSpy } from '../hooks/useScrollSpy'
 import { useOrderForm } from '../hooks/useOrderForm'
-import { useWhatsAppMessage } from '../hooks/useWhatsAppMessage'
 import { useCartStore } from '../store/cartStore'
+import { useUserStore } from '../store/userStore'
+import { gerarUidDoTelefone } from '../utils/hash'
 
 export default function HomePage() {
-  const data = useStoreData()
+  const data = usePublicData()
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
+
+  const usuario = useUserStore((state) => state.usuario)
+  const preenchidoRef = useRef(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!useUserStore.getState().isLoggedIn) {
+        setIsLoginModalOpen(true)
+      }
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const itensCarrinho = useCartStore((state) => state.itens)
   const adicionarItem = useCartStore((state) => state.adicionar)
@@ -30,7 +47,6 @@ export default function HomePage() {
   const quantidadeTotal = itensCarrinho.reduce((acc, item) => acc + item.quantidade, 0)
 
   const { formData, errors, setField, validateField, validateAll, reset } = useOrderForm()
-  const { gerarUrl } = useWhatsAppMessage()
 
   // Calcular categoryIds de forma segura antes de qualquer early return
   // para garantir que useScrollSpy seja chamado consistentemente em toda renderização
@@ -42,6 +58,38 @@ export default function HomePage() {
     : []
 
   const spyActiveId = useScrollSpy(categoryIds)
+
+  // Preenchimento automático de dados do usuário logado
+  // DEVE ficar antes de qualquer early return para respeitar as Rules of Hooks
+  useEffect(() => {
+    if (!usuario || !isModalOpen || preenchidoRef.current) return
+
+    if (formData.nome === '') {
+      setField('nome', usuario.nome)
+    }
+    if (formData.contato === '') {
+      const digitos = usuario.telefone.replace(/\D/g, '')
+      const ddd = digitos.slice(2, 4)
+      const numero = digitos.slice(4)
+      setField('contato', `${ddd} ${numero.slice(0, 5)}-${numero.slice(5)}`)
+    }
+    if (formData.tipoPedido === 'delivery' && formData.endereco === '' && usuario.endereco) {
+      const enderecoStr = [usuario.endereco.logradouro, usuario.endereco.numero, usuario.endereco.bairro, usuario.endereco.cidade]
+        .filter(Boolean)
+        .join(', ')
+      setField('endereco', enderecoStr)
+      if (usuario.endereco.referencia) {
+        setField('pontoReferencia', usuario.endereco.referencia)
+      }
+    }
+    preenchidoRef.current = true
+  }, [isModalOpen, usuario, formData.tipoPedido, formData.nome, formData.contato, formData.endereco, setField])
+
+  useEffect(() => {
+    if (!isModalOpen) {
+      preenchidoRef.current = false
+    }
+  }, [isModalOpen])
 
   if (!data) {
     return (
@@ -81,13 +129,79 @@ export default function HomePage() {
     reset()
   }
 
-  const handleEnviarPedido = () => {
+  const handleEnviarPedido = async () => {
     const resultado = validateAll(subtotal)
     if (resultado.isValid && itensPedido.length > 0) {
-      const url = gerarUrl(formData, itensPedido, subtotal)
-      window.open(url, '_blank')
+      // Salvar pedido no histórico e criar/atualizar perfil do usuário
+      let usuario = useUserStore.getState().usuario
+      const { pedidoService } = await import('../services/pedidoService')
+      const { usuarioService } = await import('../services/usuarioService')
+
+      // Se não estiver logado, criar perfil a partir dos dados do formulário
+      if (!usuario) {
+        const digitosContato = formData.contato.replace(/\D/g, '')
+        const telefoneE164 = `+55${digitosContato}`
+        const uidLocal = await gerarUidDoTelefone(telefoneE164)
+
+        await usuarioService.criarOuAtualizarPerfil(uidLocal, {
+          nome: formData.nome.trim(),
+          telefone: telefoneE164,
+        })
+
+        const perfil = await usuarioService.buscarPerfil(uidLocal)
+        if (perfil) {
+          useUserStore.getState().login(perfil)
+          usuario = perfil
+        }
+      }
+
+      if (usuario) {
+        await pedidoService.criar({
+          usuarioId: usuario.uid,
+          itens: itensPedido.map((item) => ({
+            produtoId: item.itemId,
+            nome: item.nome,
+            precoUnitario: item.precoUnitario,
+            quantidade: item.quantidade,
+            precoTotal: item.precoTotal,
+          })),
+          subtotal,
+          taxaEntrega: 0,
+          total: subtotal,
+          formaPagamento: formData.metodoPagamento || 'pix',
+          modalidade: formData.tipoPedido || 'retirada',
+          enderecoEntrega: formData.tipoPedido === 'delivery'
+            ? {
+                logradouro: formData.endereco,
+                numero: '',
+                bairro: '',
+                cidade: '',
+                referencia: formData.pontoReferencia,
+              }
+            : null,
+          status: 'aguardando',
+          observacoes: formData.observacoes,
+          troco: formData.troco,
+        })
+
+        if (formData.tipoPedido === 'delivery') {
+          await usuarioService.atualizarEndereco(usuario.uid, {
+            logradouro: formData.endereco,
+            numero: '',
+            bairro: '',
+            cidade: '',
+            referencia: formData.pontoReferencia,
+          })
+          const perfilAtualizado = await usuarioService.buscarPerfil(usuario.uid)
+          if (perfilAtualizado) {
+            useUserStore.getState().setUsuario(perfilAtualizado)
+          }
+        }
+      }
+
       limparCarrinho()
       handleCloseModal()
+      setIsConfirmationOpen(true)
     }
   }
 
@@ -112,7 +226,7 @@ export default function HomePage() {
 
   return (
     <Layout>
-      <Header estabelecimento={estabelecimento} />
+      <Header estabelecimento={estabelecimento} onOpenLogin={() => setIsLoginModalOpen(true)} />
 
       {/* Barra de categorias sticky */}
       <div className="sticky top-0 z-30 bg-[var(--color-background)]/95 backdrop-blur-sm border-b border-[var(--color-border)]">
@@ -237,10 +351,20 @@ export default function HomePage() {
                 : 'bg-[var(--color-text-secondary)] cursor-not-allowed opacity-60'
             }`}
           >
-            Enviar pedido pelo WhatsApp
+            Enviar pedido
           </button>
         </div>
       </OrderModal>
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      <OrderConfirmationModal
+        isOpen={isConfirmationOpen}
+        onClose={() => setIsConfirmationOpen(false)}
+      />
     </Layout>
   )
 }

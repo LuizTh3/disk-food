@@ -7,9 +7,10 @@ import { useTheme } from '../hooks/useTheme'
 
 interface HeaderProps {
   estabelecimento: Estabelecimento
+  onOpenLogin?: () => void
 }
 
-export function Header({ estabelecimento }: HeaderProps) {
+export function Header({ estabelecimento, onOpenLogin }: HeaderProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const { theme, toggle } = useTheme()
@@ -87,6 +88,7 @@ export function Header({ estabelecimento }: HeaderProps) {
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        onOpenLogin={onOpenLogin}
       />
     </>
   )

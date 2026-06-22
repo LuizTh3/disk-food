@@ -10,6 +10,7 @@ interface CartState {
   obterQuantidade: (itemId: string) => number
   subtotal: (menuItens: ItemCardapio[]) => number
   obterItensComDetalhes: (menuItens: ItemCardapio[]) => ItemPedido[]
+  adicionarItens: (novosItens: ItemCarrinho[]) => void
 }
 
 export const useCartStore = create<CartState>()(
@@ -77,6 +78,28 @@ export const useCartStore = create<CartState>()(
             }
           })
           .filter((item): item is ItemPedido => item !== null)
+      },
+
+      adicionarItens: (novosItens: ItemCarrinho[]) => {
+        set((state) => {
+          const mapa = new Map<string, number>()
+
+          for (const item of state.itens) {
+            mapa.set(item.itemId, item.quantidade)
+          }
+
+          for (const item of novosItens) {
+            const atual = mapa.get(item.itemId) || 0
+            mapa.set(item.itemId, atual + item.quantidade)
+          }
+
+          const itensMergeados: ItemCarrinho[] = []
+          for (const [itemId, quantidade] of mapa) {
+            itensMergeados.push({ itemId, quantidade })
+          }
+
+          return { itens: itensMergeados }
+        })
       },
     }),
     {

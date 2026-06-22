@@ -1,13 +1,34 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './styles/theme.css'
 import './styles/fonts.css'
+import './styles/admin-theme.css'
 import HomePage from './pages/HomePage'
+import AdminPage from './pages/AdminPage'
+import AdminLoginPage from './pages/AdminLoginPage'
+import AdminPedidosPage from './pages/AdminPedidosPage'
+import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute'
+import EstabelecimentoForm from './components/admin/EstabelecimentoForm'
+import CategoriaList from './components/admin/CategoriaList'
+import ProdutoList from './components/admin/ProdutoList'
+import { OrderHistory } from './components/OrderHistory'
+import { OrderDetail } from './components/OrderDetail'
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/pedidos" element={<OrderHistory />} />
+        <Route path="/pedidos/:id" element={<OrderDetail />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin" element={<AdminProtectedRoute />}>
+          <Route element={<AdminPage />}>
+            <Route index element={<EstabelecimentoForm />} />
+            <Route path="categorias" element={<CategoriaList />} />
+            <Route path="produtos" element={<ProdutoList />} />
+            <Route path="pedidos" element={<AdminPedidosPage />} />
+          </Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   )

@@ -1,0 +1,317 @@
+import { useState } from 'react'
+import { X } from 'lucide-react'
+import { Pedido, StatusPedido } from '../../types'
+import { pedidoService } from '../../services/pedidoService'
+import { usuarioService } from '../../services/usuarioService'
+import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
+
+interface AdminPedidoModalProps {
+  pedido: Pedido
+  onClose: () => void
+  onAtualizar: () => void
+}
+
+const statusLabels: Record<string, string> = {
+  aguardando: 'Aguardando',
+  em_preparo: 'Em preparo',
+  saiu_para_entrega: 'Saiu para entrega',
+  pronto_para_retirada: 'Pronto para retirada',
+  entregue: 'Entregue',
+  retirado: 'Retirado',
+  cancelado: 'Cancelado',
+}
+
+export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoModalProps) {
+  const [frete, setFrete] = useState('')
+  const [motivoCancelamento, setMotivoCancelamento] = useState('')
+  const [mostrarFrete, setMostrarFrete] = useState(false)
+  const [mostrarCancelamento, setMostrarCancelamento] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+
+  const handleReceber = async () => {
+    setEnviando(true)
+    try {
+      const taxa = parseFloat(frete.replace(',', '.')) || 0
+      await pedidoService.atualizarTaxaEntrega(pedido.id, taxa)
+      await pedidoService.atualizarStatus(pedido.id, 'em_preparo')
+      onAtualizar()
+      setMostrarFrete(false)
+    } catch {
+      alert('Erro ao aceitar pedido. Tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const handleCancelar = async () => {
+    setEnviando(true)
+    try {
+      await pedidoService.atualizarStatus(pedido.id, 'cancelado', {
+        motivoCancelamento: motivoCancelamento.trim() || undefined,
+      })
+      onAtualizar()
+      setMostrarCancelamento(false)
+    } catch {
+      alert('Erro ao cancelar pedido. Tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const handleEnviarEntrega = async () => {
+    setEnviando(true)
+    try {
+      const novoStatus: StatusPedido = pedido.modalidade === 'delivery' ? 'saiu_para_entrega' : 'pronto_para_retirada'
+      await pedidoService.atualizarStatus(pedido.id, novoStatus)
+      onAtualizar()
+
+      // Abrir WhatsApp com notificacao
+      const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
+      if (perfil) {
+        const mensagem = gerarMensagemEntrega(pedido, perfil.nome)
+        const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+        window.open(url, '_blank')
+      }
+    } catch {
+      alert('Erro ao atualizar status. Tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const handleFinalizar = async () => {
+    setEnviando(true)
+    try {
+      const novoStatus: StatusPedido = pedido.modalidade === 'delivery' ? 'entregue' : 'retirado'
+      await pedidoService.atualizarStatus(pedido.id, novoStatus)
+      onAtualizar()
+    } catch {
+      alert('Erro ao finalizar pedido. Tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const handleCliente = async () => {
+    const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
+    if (perfil) {
+      const mensagem = gerarMensagemRecebimento(pedido, perfil.nome)
+      const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+      window.open(url, '_blank')
+    }
+  }
+
+  const handleContato = async () => {
+    const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
+    if (perfil) {
+      const mensagem = gerarMensagemContato(pedido, perfil.nome)
+      const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+      window.open(url, '_blank')
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-2xl shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-[var(--admin-border)]">
+          <div>
+            <h2 className="text-xl font-bold text-[var(--admin-text)]">
+              Pedido #{pedido.numeroPedido || '-'}
+            </h2>
+            <p className="text-sm text-[var(--admin-text-secondary)]">
+              {new Date(pedido.createdAt).toLocaleString('pt-BR')}
+            </p>
+          </div>
+          <button onClick={onClose} aria-label="Fechar" className="p-2 rounded-lg hover:bg-[var(--admin-border)]">
+            <X className="w-5 h-5 text-[var(--admin-text-secondary)]" />
+          </button>
+        </div>
+
+        {/* Detalhes */}
+        <div className="p-6 space-y-4">
+          {/* Status */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-[var(--admin-text-secondary)]">Status:</span>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+              {statusLabels[pedido.status]}
+            </span>
+          </div>
+
+          {/* Itens */}
+          <div>
+            <h3 className="text-sm font-semibold text-[var(--admin-text)] mb-2">Itens</h3>
+            <div className="space-y-2">
+              {pedido.itens.map((item, idx) => (
+                <div key={idx} className="flex justify-between text-sm">
+                  <span className="text-[var(--admin-text)]">
+                    {item.quantidade}x {item.nome}
+                  </span>
+                  <span className="text-[var(--admin-text-secondary)]">
+                    R$ {item.precoTotal.toFixed(2).replace('.', ',')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Valores */}
+          <div className="border-t border-[var(--admin-border)] pt-4 space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-[var(--admin-text-secondary)]">Subtotal</span>
+              <span className="text-[var(--admin-text)]">R$ {pedido.subtotal.toFixed(2).replace('.', ',')}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-[var(--admin-text-secondary)]">Frete</span>
+              <span className="text-[var(--admin-text)]">
+                {pedido.taxaEntrega > 0 ? `R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}` : 'Gratis'}
+              </span>
+            </div>
+            <div className="flex justify-between text-base font-bold">
+              <span className="text-[var(--admin-text)]">Total</span>
+              <span className="text-[var(--admin-primary)]">R$ {pedido.total.toFixed(2).replace('.', ',')}</span>
+            </div>
+          </div>
+
+          {/* Pagamento e Endereco */}
+          <div className="border-t border-[var(--admin-border)] pt-4 space-y-2 text-sm">
+            <p className="text-[var(--admin-text)]">
+              <span className="font-medium">Pagamento:</span>{' '}
+              {pedido.formaPagamento.charAt(0).toUpperCase() + pedido.formaPagamento.slice(1)}
+            </p>
+            {pedido.modalidade === 'delivery' && pedido.enderecoEntrega && (
+              <p className="text-[var(--admin-text)]">
+                <span className="font-medium">Endereco:</span>{' '}
+                {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}{' '}
+                {pedido.enderecoEntrega.bairro && `- ${pedido.enderecoEntrega.bairro}`}
+              </p>
+            )}
+            {pedido.observacoes && (
+              <p className="text-[var(--admin-text-secondary)]">
+                <span className="font-medium">Obs:</span> {pedido.observacoes}
+              </p>
+            )}
+            {pedido.motivoCancelamento && (
+              <p className="text-red-600">
+                <span className="font-medium">Motivo do cancelamento:</span> {pedido.motivoCancelamento}
+              </p>
+            )}
+          </div>
+
+          {/* Input de Frete */}
+          {mostrarFrete && (
+            <div className="border-t border-[var(--admin-border)] pt-4">
+              <label className="block text-sm font-medium text-[var(--admin-text)] mb-2">
+                Valor do frete (deixe em branco para gratis)
+              </label>
+              <input
+                type="text"
+                value={frete}
+                onChange={(e) => setFrete(e.target.value)}
+                placeholder="0,00"
+                className="w-full px-3 py-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-bg)] text-[var(--admin-text)] focus:outline-none focus:ring-2 focus:ring-[var(--admin-primary)]"
+              />
+            </div>
+          )}
+
+          {/* Input de Cancelamento */}
+          {mostrarCancelamento && (
+            <div className="border-t border-[var(--admin-border)] pt-4">
+              <label className="block text-sm font-medium text-[var(--admin-text)] mb-2">
+                Motivo do cancelamento (opcional)
+              </label>
+              <input
+                type="text"
+                value={motivoCancelamento}
+                onChange={(e) => setMotivoCancelamento(e.target.value)}
+                placeholder="Informe o motivo"
+                className="w-full px-3 py-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-bg)] text-[var(--admin-text)] focus:outline-none focus:ring-2 focus:ring-[var(--admin-primary)]"
+              />
+            </div>
+          )}
+
+          {/* Acoes */}
+          <div className="border-t border-[var(--admin-border)] pt-4 flex flex-wrap gap-2">
+            {pedido.status === 'aguardando' && (
+              <>
+                {!mostrarFrete ? (
+                  <button
+                    onClick={() => setMostrarFrete(true)}
+                    disabled={enviando}
+                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                  >
+                    Receber pedido
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleReceber}
+                    disabled={enviando}
+                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                  >
+                    Confirmar aceite
+                  </button>
+                )}
+                {!mostrarCancelamento ? (
+                  <button
+                    onClick={() => setMostrarCancelamento(true)}
+                    disabled={enviando}
+                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
+                  >
+                    Cancelar pedido
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleCancelar}
+                    disabled={enviando}
+                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
+                  >
+                    Confirmar cancelamento
+                  </button>
+                )}
+              </>
+            )}
+
+            {pedido.status === 'em_preparo' && (
+              <>
+                <button
+                  onClick={handleEnviarEntrega}
+                  disabled={enviando}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-60"
+                >
+                  {pedido.modalidade === 'delivery' ? 'Enviar para entrega' : 'Pronto para retirada'}
+                </button>
+                <button
+                  onClick={handleCliente}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
+                >
+                  Cliente
+                </button>
+              </>
+            )}
+
+            {(pedido.status === 'saiu_para_entrega' || pedido.status === 'pronto_para_retirada') && (
+              <button
+                onClick={handleFinalizar}
+                disabled={enviando}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+              >
+                {pedido.modalidade === 'delivery' ? 'Finalizar entrega' : 'Finalizar retirada'}
+              </button>
+            )}
+
+            {(pedido.status === 'em_preparo' || pedido.status === 'aguardando') && (
+              <button
+                onClick={handleContato}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-text-secondary)] bg-[var(--admin-border)] hover:bg-[var(--admin-text-secondary)] hover:text-white transition-colors"
+              >
+                Entrar em contato
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
