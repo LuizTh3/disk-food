@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useAdminTheme } from '../hooks/admin/useAdminTheme'
 import { adminAuthService } from '../services/adminAuthService'
 
 export default function AdminLoginPage() {
+  useAdminTheme()
+
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')

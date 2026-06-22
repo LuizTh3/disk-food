@@ -57,19 +57,19 @@ export const CategoriaModal: React.FC<CategoriaModalProps> = ({ categoria, onClo
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-lg font-semibold">
+      <div className="bg-[var(--admin-surface)] rounded-xl shadow-xl w-full max-w-md">
+        <div className="flex items-center justify-between p-4 border-b border-[var(--admin-border)]">
+          <h3 className="text-lg font-semibold text-[var(--admin-text)]">
             {categoria ? 'Editar Categoria' : 'Nova Categoria'}
           </h3>
-          <button onClick={onClose} aria-label="Fechar" className="p-1 hover:bg-gray-100 rounded">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} aria-label="Fechar" className="p-1 hover:bg-[var(--admin-border)] rounded">
+            <X className="w-5 h-5 text-[var(--admin-text-secondary)]" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
-            <label htmlFor="cat-nome" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="cat-nome" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
               Nome *
             </label>
             <input
@@ -77,17 +77,17 @@ export const CategoriaModal: React.FC<CategoriaModalProps> = ({ categoria, onClo
               type="text"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
               aria-required="true"
               aria-describedby={erros.nome ? 'erro-cat-nome' : undefined}
             />
             {erros.nome && (
-              <p id="erro-cat-nome" className="mt-1 text-sm text-red-600" role="alert">{erros.nome}</p>
+              <p id="erro-cat-nome" className="mt-1 text-sm text-red-400" role="alert">{erros.nome}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="cat-ordem" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="cat-ordem" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
               Ordem de exibição *
             </label>
             <input
@@ -96,12 +96,12 @@ export const CategoriaModal: React.FC<CategoriaModalProps> = ({ categoria, onClo
               value={ordem}
               onChange={(e) => setOrdem(e.target.value)}
               min={1}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
               aria-required="true"
               aria-describedby={erros.ordem ? 'erro-cat-ordem' : undefined}
             />
             {erros.ordem && (
-              <p id="erro-cat-ordem" className="mt-1 text-sm text-red-600" role="alert">{erros.ordem}</p>
+              <p id="erro-cat-ordem" className="mt-1 text-sm text-red-400" role="alert">{erros.ordem}</p>
             )}
           </div>
 
@@ -109,14 +109,14 @@ export const CategoriaModal: React.FC<CategoriaModalProps> = ({ categoria, onClo
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+              className="px-4 py-2 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-border)] rounded-lg"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={salvando}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-[var(--admin-primary)] text-white rounded-lg hover:bg-[var(--admin-primary-hover)] disabled:opacity-50"
             >
               {salvando ? 'Salvando...' : 'Salvar'}
             </button>

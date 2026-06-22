@@ -62,12 +62,12 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           </button>
         </div>
       ) : (
-        <div
-          onClick={() => inputRef.current?.click()}
-          className="w-48 h-48 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 transition-colors"
-        >
-          <Upload className="w-8 h-8 text-gray-400 mb-2" />
-          <span className="text-sm text-gray-500">Clique para upload</span>
+          <div
+            onClick={() => inputRef.current?.click()}
+            className="w-48 h-48 flex flex-col items-center justify-center border-2 border-dashed border-[var(--admin-border)] rounded-lg cursor-pointer hover:border-[var(--admin-primary)] transition-colors"
+          >
+            <Upload className="w-8 h-8 text-[var(--admin-text-secondary)] mb-2" />
+            <span className="text-sm text-[var(--admin-text-secondary)]">Clique para upload</span>
         </div>
       )}
 

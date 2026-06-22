@@ -107,13 +107,13 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">
+      <h2 className="text-2xl font-bold text-[var(--admin-text)] mb-6">
         {produto ? 'Editar Produto' : 'Novo Produto'}
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label htmlFor="prod-nome" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="prod-nome" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Nome *
           </label>
           <input
@@ -121,22 +121,22 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             type="text"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
             aria-required="true"
             aria-describedby={erros.nome ? 'erro-prod-nome' : undefined}
           />
-          {erros.nome && <p id="erro-prod-nome" className="mt-1 text-sm text-red-600" role="alert">{erros.nome}</p>}
+          {erros.nome && <p id="erro-prod-nome" className="mt-1 text-sm text-red-400" role="alert">{erros.nome}</p>}
         </div>
 
         <div>
-          <label htmlFor="prod-categoria" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="prod-categoria" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Categoria *
           </label>
           <select
             id="prod-categoria"
             value={categoriaId}
             onChange={(e) => setCategoriaId(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
             aria-required="true"
             aria-describedby={erros.categoriaId ? 'erro-prod-cat' : undefined}
           >
@@ -145,11 +145,11 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
               <option key={cat.id} value={cat.id}>{cat.nome}</option>
             ))}
           </select>
-          {erros.categoriaId && <p id="erro-prod-cat" className="mt-1 text-sm text-red-600" role="alert">{erros.categoriaId}</p>}
+          {erros.categoriaId && <p id="erro-prod-cat" className="mt-1 text-sm text-red-400" role="alert">{erros.categoriaId}</p>}
         </div>
 
         <div>
-          <label htmlFor="prod-descricao" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="prod-descricao" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Descrição
           </label>
           <textarea
@@ -157,7 +157,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
             rows={3}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
           />
         </div>
 
@@ -167,16 +167,16 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             type="checkbox"
             checked={temVariacoes}
             onChange={(e) => setTemVariacoes(e.target.checked)}
-            className="w-5 h-5 text-blue-600"
+            className="w-5 h-5 text-[var(--admin-primary)]"
           />
-          <label htmlFor="prod-variacoes" className="text-sm font-medium text-gray-700">
+          <label htmlFor="prod-variacoes" className="text-sm font-medium text-[var(--admin-text-secondary)]">
             Este produto tem mais de um tamanho?
           </label>
         </div>
 
         {!temVariacoes ? (
           <div>
-            <label htmlFor="prod-preco" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="prod-preco" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
               Preço único *
             </label>
             <input
@@ -186,42 +186,42 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
               min="0"
               value={precoUnico}
               onChange={(e) => setPrecoUnico(e.target.value)}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
               aria-required="true"
               aria-describedby={erros.precoUnico ? 'erro-prod-preco' : undefined}
             />
-            {erros.precoUnico && <p id="erro-prod-preco" className="mt-1 text-sm text-red-600" role="alert">{erros.precoUnico}</p>}
+            {erros.precoUnico && <p id="erro-prod-preco" className="mt-1 text-sm text-red-400" role="alert">{erros.precoUnico}</p>}
           </div>
         ) : (
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="text-sm font-medium text-gray-700">Variações *</label>
+              <label className="text-sm font-medium text-[var(--admin-text-secondary)]">Variações *</label>
               <button
                 type="button"
                 onClick={addVariacao}
-                className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
+                className="inline-flex items-center gap-1 text-sm text-[var(--admin-primary)] hover:text-[var(--admin-primary-hover)]"
               >
                 <Plus className="w-4 h-4" />
                 Adicionar variação
               </button>
             </div>
 
-            {erros.variacoes && <p className="mb-2 text-sm text-red-600" role="alert">{erros.variacoes}</p>}
+            {erros.variacoes && <p className="mb-2 text-sm text-red-400" role="alert">{erros.variacoes}</p>}
 
             <div className="space-y-3">
               {variacoes.map((v, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div key={i} className="flex items-center gap-3 p-3 bg-[var(--admin-bg)] rounded-lg">
                   <input
                     type="number"
                     placeholder="Qtd"
                     value={v.quantidade}
                     onChange={(e) => updateVariacao(i, 'quantidade', Number(e.target.value))}
-                    className="w-20 px-3 py-2 border rounded-lg"
+                    className="w-20 px-3 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)]"
                   />
                   <select
                     value={v.unidade}
                     onChange={(e) => updateVariacao(i, 'unidade', e.target.value)}
-                    className="px-3 py-2 border rounded-lg"
+                    className="px-3 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)]"
                   >
                     {UNIDADES.map((u) => (
                       <option key={u} value={u}>{u}</option>
@@ -233,12 +233,12 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
                     placeholder="Preço"
                     value={v.preco}
                     onChange={(e) => updateVariacao(i, 'preco', Number(e.target.value))}
-                    className="w-28 px-3 py-2 border rounded-lg"
+                    className="w-28 px-3 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)]"
                   />
                   <button
                     type="button"
                     onClick={() => removeVariacao(i)}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                    className="p-2 text-red-400 hover:bg-red-900/30 rounded-lg"
                     aria-label="Remover variação"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -250,14 +250,14 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Imagem do produto</label>
+          <label className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-2">Imagem do produto</label>
           <ImageUploader
             pasta="produtos"
             imagemUrl={imagemUrl}
             onUpload={setImagemUrl}
             onError={(msg) => setErros((prev) => ({ ...prev, imagem: msg }))}
           />
-          {erros.imagem && <p className="mt-1 text-sm text-red-600" role="alert">{erros.imagem}</p>}
+          {erros.imagem && <p className="mt-1 text-sm text-red-400" role="alert">{erros.imagem}</p>}
         </div>
 
         <div className="flex items-center gap-3">
@@ -266,9 +266,9 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             type="checkbox"
             checked={ativo}
             onChange={(e) => setAtivo(e.target.checked)}
-            className="w-5 h-5 text-blue-600"
+            className="w-5 h-5 text-[var(--admin-primary)]"
           />
-          <label htmlFor="prod-ativo" className="text-sm font-medium text-gray-700">
+          <label htmlFor="prod-ativo" className="text-sm font-medium text-[var(--admin-text-secondary)]">
             Ativo (exibir no cardápio)
           </label>
         </div>
@@ -276,7 +276,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
         <div className="flex items-center gap-3 pt-4">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--admin-primary)] text-white font-medium rounded-lg hover:bg-[var(--admin-primary-hover)]"
           >
             <Save className="w-5 h-5" />
             Salvar
@@ -284,7 +284,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-3 text-gray-700 hover:bg-gray-100 rounded-lg"
+            className="px-6 py-3 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-border)] rounded-lg"
           >
             Cancelar
           </button>

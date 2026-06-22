@@ -70,7 +70,7 @@ export const EstabelecimentoForm: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[var(--admin-border)] border-t-[var(--admin-primary)] rounded-full animate-spin" />
       </div>
     )
   }
@@ -78,10 +78,10 @@ export const EstabelecimentoForm: React.FC = () => {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600 mb-4">Erro ao carregar dados: {error.message}</p>
+        <p className="text-red-400 mb-4">Erro ao carregar dados: {error.message}</p>
         <button
           onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="px-4 py-2 bg-[var(--admin-primary)] text-white rounded-lg hover:bg-[var(--admin-primary-hover)]"
         >
           Tentar novamente
         </button>
@@ -91,23 +91,23 @@ export const EstabelecimentoForm: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Dados do Estabelecimento</h2>
+      <h2 className="text-2xl font-bold text-[var(--admin-text)] mb-6">Dados do Estabelecimento</h2>
 
       {mensagem && (
-        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg" role="alert">
+        <div className="mb-4 p-3 bg-green-900/30 text-green-400 rounded-lg" role="alert">
           {mensagem}
         </div>
       )}
 
       {erroSave && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-lg" role="alert">
+        <div className="mb-4 p-3 bg-red-900/30 text-red-400 rounded-lg" role="alert">
           {erroSave}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label htmlFor="nome" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="nome" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Nome do estabelecimento *
           </label>
           <input
@@ -115,19 +115,19 @@ export const EstabelecimentoForm: React.FC = () => {
             type="text"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)] focus:border-[var(--admin-primary)]"
             aria-required="true"
             aria-describedby={erros.nome ? 'erro-nome' : undefined}
           />
           {erros.nome && (
-            <p id="erro-nome" className="mt-1 text-sm text-red-600 flex items-center gap-1" role="alert">
+            <p id="erro-nome" className="mt-1 text-sm text-red-400 flex items-center gap-1" role="alert">
               {erros.nome}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="subcategorias" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="subcategorias" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Subcategorias
           </label>
           <input
@@ -136,13 +136,13 @@ export const EstabelecimentoForm: React.FC = () => {
             value={subcategorias}
             onChange={(e) => setSubcategorias(e.target.value)}
             placeholder="Pizzaria, Sorvetes, Bebidas"
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)] focus:border-[var(--admin-primary)]"
           />
-          <p className="mt-1 text-xs text-gray-500">Separe por vírgulas</p>
+          <p className="mt-1 text-xs text-[var(--admin-text-secondary)]">Separe por vírgulas</p>
         </div>
 
         <div>
-          <label htmlFor="horario" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="horario" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Horário de funcionamento
           </label>
           <input
@@ -151,12 +151,12 @@ export const EstabelecimentoForm: React.FC = () => {
             value={horario}
             onChange={(e) => setHorario(e.target.value)}
             placeholder="Seg–Sex 18h–23h / Sáb–Dom 12h–00h"
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)] focus:border-[var(--admin-primary)]"
           />
         </div>
 
         <div>
-          <label htmlFor="endereco" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="endereco" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             Endereço de retirada
           </label>
           <input
@@ -164,12 +164,12 @@ export const EstabelecimentoForm: React.FC = () => {
             type="text"
             value={endereco}
             onChange={(e) => setEndereco(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)] focus:border-[var(--admin-primary)]"
           />
         </div>
 
         <div>
-          <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="whatsapp" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
             WhatsApp *
           </label>
           <input
@@ -178,19 +178,19 @@ export const EstabelecimentoForm: React.FC = () => {
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             placeholder="55689XXXXXXXX"
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)] focus:border-[var(--admin-primary)]"
             aria-required="true"
             aria-describedby={erros.whatsapp ? 'erro-whatsapp' : undefined}
           />
           {erros.whatsapp && (
-            <p id="erro-whatsapp" className="mt-1 text-sm text-red-600 flex items-center gap-1" role="alert">
+            <p id="erro-whatsapp" className="mt-1 text-sm text-red-400 flex items-center gap-1" role="alert">
               {erros.whatsapp}
             </p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-2">
             Imagem do estabelecimento
           </label>
           <ImageUploader
@@ -200,13 +200,13 @@ export const EstabelecimentoForm: React.FC = () => {
             onError={(msg) => setErros((prev) => ({ ...prev, imagem: msg }))}
           />
           {erros.imagem && (
-            <p className="mt-1 text-sm text-red-600" role="alert">{erros.imagem}</p>
+            <p className="mt-1 text-sm text-red-400" role="alert">{erros.imagem}</p>
           )}
         </div>
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--admin-primary)] text-white font-medium rounded-lg hover:bg-[var(--admin-primary-hover)] transition-colors"
         >
           <Save className="w-5 h-5" />
           Salvar alterações

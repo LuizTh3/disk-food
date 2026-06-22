@@ -139,7 +139,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
           {/* Status */}
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-[var(--admin-text-secondary)]">Status:</span>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">
               {statusLabels[pedido.status]}
             </span>
           </div>
@@ -200,7 +200,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               </p>
             )}
             {pedido.motivoCancelamento && (
-              <p className="text-red-600">
+              <p className="text-red-400">
                 <span className="font-medium">Motivo do cancelamento:</span> {pedido.motivoCancelamento}
               </p>
             )}

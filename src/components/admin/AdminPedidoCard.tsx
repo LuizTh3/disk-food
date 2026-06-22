@@ -16,13 +16,13 @@ const statusLabels: Record<string, string> = {
 }
 
 const statusColors: Record<string, string> = {
-  aguardando: 'bg-yellow-100 text-yellow-800',
-  em_preparo: 'bg-blue-100 text-blue-800',
-  saiu_para_entrega: 'bg-purple-100 text-purple-800',
-  pronto_para_retirada: 'bg-purple-100 text-purple-800',
-  entregue: 'bg-green-100 text-green-800',
-  retirado: 'bg-green-100 text-green-800',
-  cancelado: 'bg-red-100 text-red-800',
+  aguardando: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
+  em_preparo: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
+  saiu_para_entrega: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
+  pronto_para_retirada: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
+  entregue: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  retirado: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  cancelado: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
 }
 
 export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
@@ -34,7 +34,7 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
     <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-start gap-2">
-          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${pedido.modalidade === 'delivery' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${pedido.modalidade === 'delivery' ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'}`}>
             {pedido.modalidade === 'delivery' ? 'Entrega' : 'Retirada'}
           </span>
           <div>
@@ -46,7 +46,7 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
             </p>
           </div>
         </div>
-        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[pedido.status] || 'bg-gray-100 text-gray-800'}`}>
+        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[pedido.status] || 'bg-[var(--admin-border)] text-[var(--admin-text)]'}`}>
           {statusLabels[pedido.status] || pedido.status}
         </span>
       </div>

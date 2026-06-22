@@ -49,7 +49,7 @@ export const ProdutoList: React.FC = () => {
   }
 
   const renderProdutoCard = (produto: Produto) => (
-    <div key={produto.id} className="flex items-center gap-4 p-4 bg-white border rounded-lg">
+    <div key={produto.id} className="flex items-center gap-4 p-4 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-lg">
       {produto.imagemUrl ? (
         <img
           src={produto.imagemUrl}
@@ -57,28 +57,28 @@ export const ProdutoList: React.FC = () => {
           className="w-16 h-16 object-cover rounded-lg"
         />
       ) : (
-        <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 text-xs">
+        <div className="w-16 h-16 bg-[var(--admin-bg)] rounded-lg flex items-center justify-center text-[var(--admin-text-secondary)] text-xs">
           Sem imagem
         </div>
       )}
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h4 className="font-medium text-gray-900 truncate">{produto.nome}</h4>
+          <h4 className="font-medium text-[var(--admin-text)] truncate">{produto.nome}</h4>
           {!produto.ativo && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-600 text-gray-200 text-xs rounded-full">
               <EyeOff className="w-3 h-3" />
               Inativo
             </span>
           )}
           {produto.ativo && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-900/30 text-green-400 text-xs rounded-full">
               <Eye className="w-3 h-3" />
               Ativo
             </span>
           )}
         </div>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <p className="text-sm text-[var(--admin-text-secondary)] mt-0.5">
           {produto.temVariacoes
             ? formatarFaixaPreco(produto.variacoes)
             : formatarPreco(produto.precoUnico || 0)}
@@ -91,14 +91,14 @@ export const ProdutoList: React.FC = () => {
             setProdutoEditando(produto)
             setFormOpen(true)
           }}
-          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+          className="p-2 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-border)] rounded-lg"
           aria-label={`Editar ${produto.nome}`}
         >
           <Pencil className="w-4 h-4" />
         </button>
         <button
           onClick={() => setConfirmDelete(produto.id)}
-          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+          className="p-2 text-red-400 hover:bg-red-900/30 rounded-lg"
           aria-label={`Excluir ${produto.nome}`}
         >
           <Trash2 className="w-4 h-4" />
@@ -115,13 +115,13 @@ export const ProdutoList: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Produtos</h2>
+        <h2 className="text-2xl font-bold text-[var(--admin-text)]">Produtos</h2>
         <button
           onClick={() => {
             setProdutoEditando(null)
             setFormOpen(true)
           }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--admin-primary)] text-white rounded-lg hover:bg-[var(--admin-primary-hover)]"
         >
           <Plus className="w-5 h-5" />
           Adicionar
@@ -135,7 +135,7 @@ export const ProdutoList: React.FC = () => {
           acao={
             <button
               onClick={() => setFormOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--admin-primary)] text-white rounded-lg hover:bg-[var(--admin-primary-hover)]"
             >
               <Plus className="w-5 h-5" />
               Adicionar produto
@@ -149,7 +149,7 @@ export const ProdutoList: React.FC = () => {
             if (lista.length === 0) return null
             return (
               <div key={cat.id}>
-                <h3 className="text-lg font-semibold text-gray-700 mb-3">{cat.nome}</h3>
+                <h3 className="text-lg font-semibold text-[var(--admin-text)] mb-3">{cat.nome}</h3>
                 <div className="space-y-3">
                   {lista.map(renderProdutoCard)}
                 </div>
@@ -159,7 +159,7 @@ export const ProdutoList: React.FC = () => {
 
           {semCategoria.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-500 mb-3">Sem categoria</h3>
+              <h3 className="text-lg font-semibold text-[var(--admin-text-secondary)] mb-3">Sem categoria</h3>
               <div className="space-y-3">
                 {semCategoria.map(renderProdutoCard)}
               </div>
@@ -170,7 +170,7 @@ export const ProdutoList: React.FC = () => {
 
       {formOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-auto">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto p-6">
+          <div className="bg-[var(--admin-surface)] rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto p-6">
             <ProdutoForm
               produto={produtoEditando}
               onSave={handleSave}
@@ -185,15 +185,15 @@ export const ProdutoList: React.FC = () => {
 
       {confirmDelete && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
-            <h3 className="text-lg font-semibold mb-4">Confirmar exclusão</h3>
-            <p className="text-sm text-gray-600 mb-6">
+          <div className="bg-[var(--admin-surface)] rounded-xl shadow-xl w-full max-w-sm p-6">
+            <h3 className="text-lg font-semibold text-[var(--admin-text)] mb-4">Confirmar exclusão</h3>
+            <p className="text-sm text-[var(--admin-text-secondary)] mb-6">
               Tem certeza que deseja excluir este produto?
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setConfirmDelete(null)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                className="px-4 py-2 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-border)] rounded-lg"
               >
                 Cancelar
               </button>
