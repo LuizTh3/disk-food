@@ -43,6 +43,8 @@ export function OrderDetail() {
     const itensParaAdicionar: ItemCarrinho[] = pedido.itens.map((item) => ({
       itemId: item.produtoId,
       quantidade: item.quantidade,
+      nomeVariacao: item.nomeVariacao,
+      precoUnitario: item.precoUnitario,
     }))
 
     adicionarItens(itensParaAdicionar)

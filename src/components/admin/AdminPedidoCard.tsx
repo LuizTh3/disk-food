@@ -33,13 +33,18 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
   return (
     <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
-        <div>
-          <h3 className="font-bold text-[var(--admin-text)]">
-            Pedido #{pedido.numeroPedido || '-'}
-          </h3>
-          <p className="text-sm text-[var(--admin-text-secondary)]">
-            {new Date(pedido.createdAt).toLocaleString('pt-BR')}
-          </p>
+        <div className="flex items-start gap-2">
+          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${pedido.modalidade === 'delivery' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+            {pedido.modalidade === 'delivery' ? 'Entrega' : 'Retirada'}
+          </span>
+          <div>
+            <h3 className="font-bold text-[var(--admin-text)]">
+              Pedido #{pedido.numeroPedido || '-'}
+            </h3>
+            <p className="text-sm text-[var(--admin-text-secondary)]">
+              {new Date(pedido.createdAt).toLocaleString('pt-BR')}
+            </p>
+          </div>
         </div>
         <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[pedido.status] || 'bg-gray-100 text-gray-800'}`}>
           {statusLabels[pedido.status] || pedido.status}

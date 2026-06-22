@@ -24,7 +24,7 @@ export function OrderDetailItem({ item }: OrderDetailItemProps) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
-          {item.nome}
+          {item.nome}{item.nomeVariacao ? ` - ${item.nomeVariacao}` : ''}
         </p>
         <p className="text-xs text-[var(--color-text-secondary)]">
           {item.quantidade}x {formatarPreco(item.precoUnitario)}

@@ -161,6 +161,7 @@ export default function HomePage() {
           itens: itensPedido.map((item) => ({
             produtoId: item.itemId,
             nome: item.nome,
+            nomeVariacao: item.nomeVariacao,
             precoUnitario: item.precoUnitario,
             quantidade: item.quantidade,
             precoTotal: item.precoTotal,

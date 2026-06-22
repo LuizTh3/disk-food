@@ -42,11 +42,11 @@ export function usePublicData(): MenuData | null {
               categoriaId: p.categoriaId,
               nome: p.nome,
               descricao: p.descricao,
-              preco: p.temVariacoes
-                ? Math.min(...p.variacoes.map((v) => v.preco))
-                : p.precoUnico || 0,
+              preco: p.precoUnico || 0,
               imagem: p.imagemUrl,
               disponivel: p.ativo,
+              temVariacoes: p.temVariacoes,
+              variacoes: p.variacoes,
             })),
           }
 

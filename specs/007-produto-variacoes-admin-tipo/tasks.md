@@ -30,9 +30,9 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T001 [P] Add `temVariacoes?: boolean` and `variacoes?: Variacao[]` to `ItemCardapio` in `src/types/index.ts`
-- [ ] T002 [P] Add `nomeVariacao?: string` and `precoUnitario?: number` to `ItemCarrinho` in `src/types/index.ts`
-- [ ] T003 [P] Add `nomeVariacao?: string` to `ItemPedido` and `ItemPedidoFirestore` in `src/types/index.ts`
+- [x] T001 [P] Add `temVariacoes?: boolean` and `variacoes?: Variacao[]` to `ItemCardapio` in `src/types/index.ts`
+- [x] T002 [P] Add `nomeVariacao?: string` and `precoUnitario?: number` to `ItemCarrinho` in `src/types/index.ts`
+- [x] T003 [P] Add `nomeVariacao?: string` to `ItemPedido` and `ItemPedidoFirestore` in `src/types/index.ts`
 
 **Checkpoint**: Types compile without errors. All downstream files still build (backward-compatible optional fields).
 
@@ -46,9 +46,9 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 ### Implementation for User Story 2
 
-- [ ] T004 [US2] Create `ProductDetailModal` component in `src/components/ProductDetailModal.tsx` with props: `item`, `isOpen`, `onClose`, `onAdicionar`
-- [ ] T005 [P] [US2] Update `ItemCard.tsx` to open `ProductDetailModal` when clicking photo, name, or description
-- [ ] T006 [P] [US2] Update `ItemCard.tsx` button "+" to open `ProductDetailModal` for products with `temVariacoes === true`; keep direct add for products without variations
+- [x] T004 [US2] Create `ProductDetailModal` component in `src/components/ProductDetailModal.tsx` with props: `item`, `isOpen`, `onClose`, `onAdicionar`
+- [x] T005 [P] [US2] Update `ItemCard.tsx` to open `ProductDetailModal` when clicking photo, name, or description
+- [x] T006 [P] [US2] Update `ItemCard.tsx` button "+" to open `ProductDetailModal` for products with `temVariacoes === true`; keep direct add for products without variations
 
 **Checkpoint**: Clicking any product opens the modal. Products with variations show the variation radio group. Products without variations show only description, price, and quantity selector.
 
@@ -62,12 +62,12 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Update `cartStore.ts` `adicionar` method to accept `(itemId, quantidade, nomeVariacao?, precoUnitario?)` and merge quantities for existing `itemId`
-- [ ] T008 [P] [US1] Update `cartStore.ts` `subtotal` to use `precoUnitario` from `ItemCarrinho` when available; fallback to `menuItens` lookup
-- [ ] T009 [P] [US1] Update `cartStore.ts` `obterItensComDetalhes` to return `nomeVariacao` and `precoUnitario` in each `ItemPedido`
-- [ ] T010 [P] [US1] Update `src/pages/HomePage.tsx` `handleEnviarPedido` to map `nomeVariacao` into `ItemPedidoFirestore` when creating the order
-- [ ] T011 [P] [US1] Update `src/components/OrderDetail.tsx` to display `nomeVariacao` concatenated to the product name when present
-- [ ] T012 [P] [US1] Update `src/components/OrderHistoryItem.tsx` to display `nomeVariacao` concatenated to the product name when present
+- [x] T007 [US1] Update `cartStore.ts` `adicionar` method to accept `(itemId, quantidade, nomeVariacao?, precoUnitario?)` and merge quantities for existing `itemId`
+- [x] T008 [P] [US1] Update `cartStore.ts` `subtotal` to use `precoUnitario` from `ItemCarrinho` when available; fallback to `menuItens` lookup
+- [x] T009 [P] [US1] Update `cartStore.ts` `obterItensComDetalhes` to return `nomeVariacao` and `precoUnitario` in each `ItemPedido`
+- [x] T010 [P] [US1] Update `src/pages/HomePage.tsx` `handleEnviarPedido` to map `nomeVariacao` into `ItemPedidoFirestore` when creating the order
+- [x] T011 [P] [US1] Update `src/components/OrderDetailItem.tsx` to display `nomeVariacao` concatenated to the product name when present
+- [x] T012 [P] [US1] Update `src/components/OrderDetail.tsx` `handleAdicionarAoCarrinho` to preserve `nomeVariacao` when re-adding items to cart
 
 **Checkpoint**: At this point, US1 and US2 should both be functional. Customer can click a product → modal opens → select variation/quantity → add to cart → cart merges duplicates → order is created with variation info.
 
@@ -81,15 +81,15 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 ### Implementation for User Story 3
 
-- [ ] T013 [P] [US3] Update `src/components/admin/AdminPedidoCard.tsx` to display a "Retirada" or "Entrega" modality badge on each order card
-- [ ] T014 [US3] Update `src/components/admin/AdminPedidoModal.tsx` to conditionally hide the "Frete" field and subtotal line when `pedido.modalidade === 'retirada'`
-- [ ] T015 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleReceber` to skip the freight input step for `retirada` orders (go directly `aguardando` → `em_preparo`)
-- [ ] T016 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleEnviarEntrega` to open WhatsApp with `gerarMensagemRetirada` when `modalidade === 'retirada'`
-- [ ] T017 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleFinalizar` to ensure no WhatsApp is opened for final statuses (`retirado`, `entregue`)
-- [ ] T018 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` item list to display `{quantidade}x {nome} - {nomeVariacao}` when `nomeVariacao` is present
-- [ ] T019 [P] [US3] Create `gerarMensagemRetirada(pedido, nomeCliente)` in `src/utils/adminWhatsApp.ts`
-- [ ] T020 [P] [US3] Update `gerarMensagemRecebimento` in `src/utils/adminWhatsApp.ts` to omit the freight line when `pedido.modalidade === 'retirada'`
-- [ ] T021 [P] [US3] Update `src/services/pedidoService.ts` `atualizarTaxaEntrega` to early-return (no-op) when the order modality is `retirada`
+- [x] T013 [P] [US3] Update `src/components/admin/AdminPedidoCard.tsx` to display a "Retirada" or "Entrega" modality badge on each order card
+- [x] T014 [US3] Update `src/components/admin/AdminPedidoModal.tsx` to conditionally hide the "Frete" field and subtotal line when `pedido.modalidade === 'retirada'`
+- [x] T015 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleReceber` to skip the freight input step for `retirada` orders (go directly `aguardando` → `em_preparo`)
+- [x] T016 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleEnviarEntrega` to open WhatsApp with `gerarMensagemRetirada` when `modalidade === 'retirada'`
+- [x] T017 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` `handleFinalizar` to ensure no WhatsApp is opened for final statuses (`retirado`, `entregue`)
+- [x] T018 [P] [US3] Update `src/components/admin/AdminPedidoModal.tsx` item list to display `{quantidade}x {nome} - {nomeVariacao}` when `nomeVariacao` is present
+- [x] T019 [P] [US3] Create `gerarMensagemRetirada(pedido, nomeCliente)` in `src/utils/adminWhatsApp.ts`
+- [x] T020 [P] [US3] Update `gerarMensagemRecebimento` in `src/utils/adminWhatsApp.ts` to omit the freight line when `pedido.modalidade === 'retirada'`
+- [x] T021 [P] [US3] Update `src/services/pedidoService.ts` `atualizarTaxaEntrega` to early-return (no-op) when the order modality is `retirada`
 
 **Checkpoint**: Pickup orders flow correctly in the admin panel without freight references. WhatsApp messages are correct for each transition.
 
@@ -103,10 +103,10 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 ### Implementation for User Story 4
 
-- [ ] T022 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` still shows the freight field for `delivery` orders
-- [ ] T023 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` `handleReceber` still prompts for freight input and calls `atualizarTaxaEntrega` for `delivery` orders
-- [ ] T024 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` "Enviar para entrega" button opens WhatsApp with `gerarMensagemEntrega` for `delivery` orders
-- [ ] T025 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` "Finalizar entrega" sets status to `entregue` and does not open WhatsApp
+- [x] T022 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` still shows the freight field for `delivery` orders
+- [x] T023 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` `handleReceber` still prompts for freight input and calls `atualizarTaxaEntrega` for `delivery` orders
+- [x] T024 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` "Enviar para entrega" button opens WhatsApp with `gerarMensagemEntrega` for `delivery` orders
+- [x] T025 [US4] Verify `src/components/admin/AdminPedidoModal.tsx` "Finalizar entrega" sets status to `entregue` and does not open WhatsApp
 
 **Checkpoint**: Delivery order flow is preserved without regressions. Both `retirada` and `delivery` modalities work correctly in the admin panel.
 
@@ -116,7 +116,7 @@ The project is already initialized (React + Vite + TypeScript). No additional se
 
 **Purpose**: Build verification, manual validation, and final adjustments.
 
-- [ ] T026 [P] Run `npm run build` and fix any TypeScript errors
+- [x] T026 [P] Run `npm run build` and fix any TypeScript errors
 - [ ] T027 [P] Validate all scenarios from `specs/007-produto-variacoes-admin-tipo/quickstart.md`
 
 ---

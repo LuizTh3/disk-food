@@ -26,11 +26,15 @@ export interface ItemCardapio {
   preco: number
   imagem?: string
   disponivel: boolean
+  temVariacoes?: boolean
+  variacoes?: Variacao[]
 }
 
 export interface ItemCarrinho {
   itemId: string
   quantidade: number
+  nomeVariacao?: string
+  precoUnitario?: number
 }
 
 export interface MenuData {
@@ -50,6 +54,7 @@ export type MetodoPagamento = 'pix' | 'dinheiro' | 'credito' | 'debito'
 export interface ItemPedido {
   itemId: string
   nome: string
+  nomeVariacao?: string
   precoUnitario: number
   quantidade: number
   precoTotal: number
@@ -153,6 +158,7 @@ export type StatusPedido =
 export interface ItemPedidoFirestore {
   produtoId: string
   nome: string
+  nomeVariacao?: string
   imagemUrl?: string
   precoUnitario: number
   quantidade: number

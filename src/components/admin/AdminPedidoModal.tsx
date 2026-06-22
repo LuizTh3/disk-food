@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { Pedido, StatusPedido } from '../../types'
 import { pedidoService } from '../../services/pedidoService'
 import { usuarioService } from '../../services/usuarioService'
-import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
+import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarMensagemRetirada, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
 
 interface AdminPedidoModalProps {
   pedido: Pedido
@@ -31,8 +31,10 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   const handleReceber = async () => {
     setEnviando(true)
     try {
-      const taxa = parseFloat(frete.replace(',', '.')) || 0
-      await pedidoService.atualizarTaxaEntrega(pedido.id, taxa)
+      if (pedido.modalidade === 'delivery') {
+        const taxa = parseFloat(frete.replace(',', '.')) || 0
+        await pedidoService.atualizarTaxaEntrega(pedido.id, taxa)
+      }
       await pedidoService.atualizarStatus(pedido.id, 'em_preparo')
       onAtualizar()
       setMostrarFrete(false)
@@ -68,7 +70,9 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
       // Abrir WhatsApp com notificacao
       const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
       if (perfil) {
-        const mensagem = gerarMensagemEntrega(pedido, perfil.nome)
+        const mensagem = pedido.modalidade === 'delivery'
+          ? gerarMensagemEntrega(pedido, perfil.nome)
+          : gerarMensagemRetirada(pedido, perfil.nome)
         const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
         window.open(url, '_blank')
       }
@@ -147,7 +151,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               {pedido.itens.map((item, idx) => (
                 <div key={idx} className="flex justify-between text-sm">
                   <span className="text-[var(--admin-text)]">
-                    {item.quantidade}x {item.nome}
+                    {item.quantidade}x {item.nome}{item.nomeVariacao ? ` - ${item.nomeVariacao}` : ''}
                   </span>
                   <span className="text-[var(--admin-text-secondary)]">
                     R$ {item.precoTotal.toFixed(2).replace('.', ',')}
@@ -163,12 +167,14 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               <span className="text-[var(--admin-text-secondary)]">Subtotal</span>
               <span className="text-[var(--admin-text)]">R$ {pedido.subtotal.toFixed(2).replace('.', ',')}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-[var(--admin-text-secondary)]">Frete</span>
-              <span className="text-[var(--admin-text)]">
-                {pedido.taxaEntrega > 0 ? `R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}` : 'Gratis'}
-              </span>
-            </div>
+            {pedido.modalidade === 'delivery' && (
+              <div className="flex justify-between text-sm">
+                <span className="text-[var(--admin-text-secondary)]">Frete</span>
+                <span className="text-[var(--admin-text)]">
+                  {pedido.taxaEntrega > 0 ? `R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}` : 'Gratis'}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-base font-bold">
               <span className="text-[var(--admin-text)]">Total</span>
               <span className="text-[var(--admin-primary)]">R$ {pedido.total.toFixed(2).replace('.', ',')}</span>
@@ -201,7 +207,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
           </div>
 
           {/* Input de Frete */}
-          {mostrarFrete && (
+          {mostrarFrete && pedido.modalidade === 'delivery' && (
             <div className="border-t border-[var(--admin-border)] pt-4">
               <label className="block text-sm font-medium text-[var(--admin-text)] mb-2">
                 Valor do frete (deixe em branco para gratis)
@@ -236,21 +242,31 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
           <div className="border-t border-[var(--admin-border)] pt-4 flex flex-wrap gap-2">
             {pedido.status === 'aguardando' && (
               <>
-                {!mostrarFrete ? (
-                  <button
-                    onClick={() => setMostrarFrete(true)}
-                    disabled={enviando}
-                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
-                  >
-                    Receber pedido
-                  </button>
+                {pedido.modalidade === 'delivery' ? (
+                  !mostrarFrete ? (
+                    <button
+                      onClick={() => setMostrarFrete(true)}
+                      disabled={enviando}
+                      className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                    >
+                      Receber pedido
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleReceber}
+                      disabled={enviando}
+                      className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                    >
+                      Confirmar aceite
+                    </button>
+                  )
                 ) : (
                   <button
                     onClick={handleReceber}
                     disabled={enviando}
                     className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
                   >
-                    Confirmar aceite
+                    Receber pedido
                   </button>
                 )}
                 {!mostrarCancelamento ? (

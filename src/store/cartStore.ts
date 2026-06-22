@@ -4,7 +4,7 @@ import { ItemCarrinho, ItemCardapio, ItemPedido } from '../types'
 
 interface CartState {
   itens: ItemCarrinho[]
-  adicionar: (itemId: string) => void
+  adicionar: (itemId: string, quantidade?: number, nomeVariacao?: string, precoUnitario?: number) => void
   remover: (itemId: string) => void
   limpar: () => void
   obterQuantidade: (itemId: string) => number
@@ -13,22 +13,27 @@ interface CartState {
   adicionarItens: (novosItens: ItemCarrinho[]) => void
 }
 
+function extrairProdutoId(itemId: string): string {
+  const idx = itemId.indexOf('__var_')
+  return idx === -1 ? itemId : itemId.slice(0, idx)
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       itens: [],
 
-      adicionar: (itemId: string) => {
+      adicionar: (itemId: string, quantidade = 1, nomeVariacao?: string, precoUnitario?: number) => {
         set((state) => {
           const existente = state.itens.find((i) => i.itemId === itemId)
           if (existente) {
             return {
               itens: state.itens.map((i) =>
-                i.itemId === itemId ? { ...i, quantidade: i.quantidade + 1 } : i
+                i.itemId === itemId ? { ...i, quantidade: i.quantidade + quantidade } : i
               ),
             }
           }
-          return { itens: [...state.itens, { itemId, quantidade: 1 }] }
+          return { itens: [...state.itens, { itemId, quantidade, nomeVariacao, precoUnitario }] }
         })
       },
 
@@ -58,7 +63,11 @@ export const useCartStore = create<CartState>()(
 
       subtotal: (menuItens: ItemCardapio[]) => {
         return get().itens.reduce((acc, itemCarrinho) => {
-          const item = menuItens.find((i) => i.id === itemCarrinho.itemId)
+          if (itemCarrinho.precoUnitario !== undefined) {
+            return acc + itemCarrinho.precoUnitario * itemCarrinho.quantidade
+          }
+          const produtoId = extrairProdutoId(itemCarrinho.itemId)
+          const item = menuItens.find((i) => i.id === produtoId)
           if (!item) return acc
           return acc + item.preco * itemCarrinho.quantidade
         }, 0)
@@ -67,38 +76,43 @@ export const useCartStore = create<CartState>()(
       obterItensComDetalhes: (menuItens: ItemCardapio[]) => {
         return get().itens
           .map((itemCarrinho) => {
-            const item = menuItens.find((i) => i.id === itemCarrinho.itemId)
+            const produtoId = extrairProdutoId(itemCarrinho.itemId)
+            const item = menuItens.find((i) => i.id === produtoId)
             if (!item) return null
+            const precoUnitario = itemCarrinho.precoUnitario ?? item.preco
             return {
               itemId: itemCarrinho.itemId,
               nome: item.nome,
-              precoUnitario: item.preco,
+              ...(itemCarrinho.nomeVariacao ? { nomeVariacao: itemCarrinho.nomeVariacao } : {}),
+              precoUnitario,
               quantidade: itemCarrinho.quantidade,
-              precoTotal: item.preco * itemCarrinho.quantidade,
-            }
+              precoTotal: precoUnitario * itemCarrinho.quantidade,
+            } as ItemPedido
           })
           .filter((item): item is ItemPedido => item !== null)
       },
 
       adicionarItens: (novosItens: ItemCarrinho[]) => {
         set((state) => {
-          const mapa = new Map<string, number>()
+          const mapa = new Map<string, ItemCarrinho>()
 
           for (const item of state.itens) {
-            mapa.set(item.itemId, item.quantidade)
+            mapa.set(item.itemId, { ...item })
           }
 
           for (const item of novosItens) {
-            const atual = mapa.get(item.itemId) || 0
-            mapa.set(item.itemId, atual + item.quantidade)
+            const existente = mapa.get(item.itemId)
+            if (existente) {
+              mapa.set(item.itemId, {
+                ...existente,
+                quantidade: existente.quantidade + item.quantidade,
+              })
+            } else {
+              mapa.set(item.itemId, { ...item })
+            }
           }
 
-          const itensMergeados: ItemCarrinho[] = []
-          for (const [itemId, quantidade] of mapa) {
-            itensMergeados.push({ itemId, quantidade })
-          }
-
-          return { itens: itensMergeados }
+          return { itens: Array.from(mapa.values()) }
         })
       },
     }),

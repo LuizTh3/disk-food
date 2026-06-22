@@ -141,6 +141,8 @@ export const pedidoService = {
     if (!snap.exists()) throw new Error('Pedido nao encontrado')
 
     const data = snap.data()
+    if (data.modalidade === 'retirada') return
+
     const subtotal = data.subtotal as number
     const total = subtotal + taxaEntrega
 

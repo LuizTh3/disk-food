@@ -43,11 +43,7 @@ function formatarEndereco(pedido: Pedido): string {
 }
 
 export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): string {
-  const freteTexto = pedido.taxaEntrega > 0
-    ? `Frete: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`
-    : 'Frete: Gratis'
-
-  const linhas: string[] = [
+  const linhasBase: string[] = [
     `${getSaudacao()}, ${nomeCliente}!`,
     '',
     'Pedido recebido e em preparo.',
@@ -58,7 +54,17 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
     formatarItens(pedido),
     '',
     `Subtotal: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
-    freteTexto,
+  ]
+
+  if (pedido.modalidade !== 'retirada') {
+    const freteTexto = pedido.taxaEntrega > 0
+      ? `Frete: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`
+      : 'Frete: Gratis'
+    linhasBase.push(freteTexto)
+  }
+
+  const linhas: string[] = [
+    ...linhasBase,
     `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
     '',
     `Pagamento: ${formatarPagamento(pedido.formaPagamento)}`,
@@ -94,6 +100,23 @@ export function gerarMensagemEntrega(pedido: Pedido, nomeCliente: string): strin
     `Seu pedido #${pedido.numeroPedido} saiu para entrega.`,
     '',
     formatarEndereco(pedido),
+    '',
+    `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
+    '',
+    'Obrigado pela preferencia!',
+  ]
+
+  return linhas.join('\n')
+}
+
+export function gerarMensagemRetirada(pedido: Pedido, nomeCliente: string): string {
+  const linhas: string[] = [
+    `Ola, ${nomeCliente}!`,
+    '',
+    `Seu pedido #${pedido.numeroPedido} esta pronto para retirada.`,
+    '',
+    'Itens:',
+    formatarItens(pedido),
     '',
     `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
     '',
