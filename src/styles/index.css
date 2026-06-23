@@ -22,12 +22,58 @@
 }
 
 @layer utilities {
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  /* Scrollbar fina e visível para categorias */
+  .categories-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
   }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  .categories-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+  .categories-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .categories-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary);
+    border-radius: 4px;
+  }
+
+  /* Scrollbar fina vertical para modais e painéis */
+  .modal-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
+  }
+  .modal-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .modal-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .modal-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--color-primary);
+    border-radius: 4px;
+  }
+
+  .categories-fade-left {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 32px;
+    z-index: 10;
+    background: linear-gradient(to right, var(--color-background), transparent);
+  }
+
+  .categories-fade-right {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 32px;
+    z-index: 10;
+    background: linear-gradient(to left, var(--color-background), transparent);
   }
 
   .animate-in {

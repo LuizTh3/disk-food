@@ -111,7 +111,7 @@ export function DynamicProductModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 pt-4 pb-4">
+        <div className="flex-1 overflow-y-auto px-6 pt-4 pb-4 modal-scroll">
           <h2 className="font-sora font-semibold text-xl text-[var(--color-text-primary)] mb-1">
             {item.nome}
           </h2>
