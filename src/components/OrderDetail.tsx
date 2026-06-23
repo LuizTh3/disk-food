@@ -45,6 +45,23 @@ export function OrderDetail() {
       quantidade: item.quantidade,
       nomeVariacao: item.nomeVariacao,
       precoUnitario: item.precoUnitario,
+      ...(item.itensFilhos && item.itensFilhos.length > 0
+        ? {
+            grupoId: `repetir_${item.produtoId}_${Date.now()}`,
+            ehPaiDinamico: true,
+            itensFilhos: item.itensFilhos.map((f) => ({
+              grupoId: '',
+              produtoId: item.produtoId,
+              subcategoriaId: '',
+              subcategoriaTitulo: f.subcategoriaTitulo,
+              itemId: f.itemId,
+              itemNome: f.itemNome,
+              quantidade: f.quantidade,
+              precoCobrado: f.precoCobrado,
+              modo: f.modo as 'gratuito' | 'pago',
+            })),
+          }
+        : {}),
     }))
 
     adicionarItens(itensParaAdicionar)

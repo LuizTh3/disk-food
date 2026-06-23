@@ -27,7 +27,21 @@ export interface ItemCardapio {
   imagem?: string
   disponivel: boolean
   temVariacoes?: boolean
+  tipo?: TipoProduto
   variacoes?: Variacao[]
+  subcategorias?: Subcategoria[]
+}
+
+export interface SelecaoDinamicaCarrinho {
+  grupoId: string
+  produtoId: string
+  subcategoriaId: string
+  subcategoriaTitulo: string
+  itemId: string
+  itemNome: string
+  quantidade: number
+  precoCobrado: number
+  modo: 'gratuito' | 'pago'
 }
 
 export interface ItemCarrinho {
@@ -35,6 +49,9 @@ export interface ItemCarrinho {
   quantidade: number
   nomeVariacao?: string
   precoUnitario?: number
+  grupoId?: string
+  ehPaiDinamico?: boolean
+  itensFilhos?: SelecaoDinamicaCarrinho[]
 }
 
 export interface MenuData {
@@ -58,6 +75,7 @@ export interface ItemPedido {
   precoUnitario: number
   quantidade: number
   precoTotal: number
+  itensFilhos?: SelecaoDinamicaCarrinho[]
 }
 
 export interface OrderFormData {
@@ -96,14 +114,34 @@ export interface Categoria {
   ordem: number
 }
 
+export type TipoProduto = 'simples' | 'variacoes' | 'dinamico'
+
+export interface SubcategoriaItem {
+  id: string
+  nome: string
+  valor: number
+  ordem: number
+}
+
+export interface Subcategoria {
+  id: string
+  titulo: string
+  modo: 'gratuito' | 'pago'
+  limite: number
+  itens: SubcategoriaItem[]
+  ordem: number
+}
+
 export interface Produto {
   id: string
   nome: string
   descricao?: string
   categoriaId: string
   temVariacoes: boolean
+  tipo?: TipoProduto
   precoUnico?: number | null
   variacoes: Variacao[]
+  subcategorias?: Subcategoria[]
   imagemUrl?: string
   ativo: boolean
   createdAt: Date
@@ -163,6 +201,14 @@ export interface ItemPedidoFirestore {
   precoUnitario: number
   quantidade: number
   precoTotal: number
+  itensFilhos?: {
+    itemId: string
+    itemNome: string
+    subcategoriaTitulo: string
+    quantidade: number
+    precoCobrado: number
+    modo: string
+  }[]
 }
 
 export interface Pedido {

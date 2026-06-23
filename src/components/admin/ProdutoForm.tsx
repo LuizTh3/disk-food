@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { Save, Plus, Trash2 } from 'lucide-react'
-import { Produto, Variacao, UnidadeMedida } from '../../types'
+import { Save, Plus, Trash2, AlertCircle } from 'lucide-react'
+import { Produto, Variacao, UnidadeMedida, TipoProduto } from '../../types'
 import { useCategorias } from '../../hooks/admin/useCategorias'
+import { useProdutoDinamico } from '../../hooks/admin/useProdutoDinamico'
 import { ImageUploader } from './ImageUploader'
+import { SubcategoriaForm } from './SubcategoriaForm'
 import { validarNome, validarPreco, validarVariacoes } from '../../utils/validators'
 
 interface ProdutoFormProps {
@@ -19,35 +21,55 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
   const [categoriaId, setCategoriaId] = useState('')
-  const [temVariacoes, setTemVariacoes] = useState(false)
+  const [tipo, setTipo] = useState<TipoProduto>('simples')
   const [precoUnico, setPrecoUnico] = useState('')
   const [variacoes, setVariacoes] = useState<Variacao[]>([])
   const [imagemUrl, setImagemUrl] = useState('')
   const [ativo, setAtivo] = useState(true)
   const [erros, setErros] = useState<Record<string, string>>({})
 
+  const {
+    subcategorias,
+    erro: erroDinamico,
+    adicionarSubcategoria,
+    removerSubcategoria,
+    atualizarSubcategoria,
+    adicionarItem,
+    removerItem,
+    atualizarItem,
+    moverItem,
+    moverSubcategoria,
+    carregar: carregarSubcategorias,
+    validar: validarSubcategoriasHook,
+    limpar: limparSubcategorias,
+  } = useProdutoDinamico()
+
   useEffect(() => {
     if (produto) {
       setNome(produto.nome)
       setDescricao(produto.descricao || '')
       setCategoriaId(produto.categoriaId)
-      setTemVariacoes(produto.temVariacoes)
+      setTipo(produto.tipo || 'simples')
       setPrecoUnico(produto.precoUnico ? String(produto.precoUnico) : '')
       setVariacoes(produto.variacoes || [])
       setImagemUrl(produto.imagemUrl || '')
       setAtivo(produto.ativo)
+      if (produto.subcategorias) {
+        carregarSubcategorias(produto.subcategorias)
+      }
     } else {
       setNome('')
       setDescricao('')
       setCategoriaId('')
-      setTemVariacoes(false)
+      setTipo('simples')
       setPrecoUnico('')
       setVariacoes([])
       setImagemUrl('')
       setAtivo(true)
+      limparSubcategorias()
     }
     setErros({})
-  }, [produto])
+  }, [produto, carregarSubcategorias, limparSubcategorias])
 
   const addVariacao = () => {
     setVariacoes([...variacoes, { quantidade: 0, unidade: 'ml', preco: 0 }])
@@ -72,12 +94,19 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
     if (erroNome) novosErros.nome = erroNome
     if (!categoriaId) novosErros.categoriaId = 'Selecione uma categoria.'
 
-    if (!temVariacoes) {
+    if (tipo === 'simples') {
       const erroPreco = validarPreco(Number(precoUnico))
       if (erroPreco) novosErros.precoUnico = erroPreco
-    } else {
+    } else if (tipo === 'dinamico' && precoUnico) {
+      const erroPreco = validarPreco(Number(precoUnico))
+      if (erroPreco) novosErros.precoUnico = erroPreco
+    } else if (tipo === 'variacoes') {
       const erroVar = validarVariacoes(variacoes)
       if (erroVar) novosErros.variacoes = erroVar
+    } else if (tipo === 'dinamico') {
+      if (!validarSubcategoriasHook()) {
+        novosErros.subcategorias = erroDinamico || 'Verifique as subcategorias.'
+      }
     }
 
     if (Object.keys(novosErros).length > 0) {
@@ -88,9 +117,11 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
     const payload: Record<string, unknown> = {
       nome,
       categoriaId,
-      temVariacoes,
-      precoUnico: temVariacoes ? null : Number(precoUnico),
-      variacoes: temVariacoes ? variacoes : [],
+      tipo,
+      temVariacoes: tipo === 'variacoes',
+      precoUnico: tipo === 'simples' || tipo === 'dinamico' ? (precoUnico ? Number(precoUnico) : null) : null,
+      variacoes: tipo === 'variacoes' ? variacoes : [],
+      subcategorias: tipo === 'dinamico' ? subcategorias : [],
       ativo,
     }
 
@@ -161,23 +192,35 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
           />
         </div>
 
-        <div className="flex items-center gap-3">
-          <input
-            id="prod-variacoes"
-            type="checkbox"
-            checked={temVariacoes}
-            onChange={(e) => setTemVariacoes(e.target.checked)}
-            className="w-5 h-5 text-[var(--admin-primary)]"
-          />
-          <label htmlFor="prod-variacoes" className="text-sm font-medium text-[var(--admin-text-secondary)]">
-            Este produto tem mais de um tamanho?
+        <div>
+          <label className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-2">
+            Tipo do produto *
           </label>
+          <div className="grid grid-cols-3 gap-2">
+            {(['simples', 'variacoes', 'dinamico'] as TipoProduto[]).map((opcao) => (
+              <button
+                key={opcao}
+                type="button"
+                onClick={() => setTipo(opcao)}
+                className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                  tipo === opcao
+                    ? 'border-[var(--admin-primary)] bg-[var(--admin-primary)]/10 text-[var(--admin-primary)]'
+                    : 'border-[var(--admin-border)] text-[var(--admin-text-secondary)] hover:border-[var(--admin-primary)]/50'
+                }`}
+                aria-pressed={tipo === opcao}
+              >
+                {opcao === 'simples' && 'Simples'}
+                {opcao === 'variacoes' && 'Com Variações'}
+                {opcao === 'dinamico' && 'Dinâmico'}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {!temVariacoes ? (
+        {(tipo === 'simples' || tipo === 'dinamico') && (
           <div>
             <label htmlFor="prod-preco" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
-              Preço único *
+              {tipo === 'dinamico' ? 'Preço base' : 'Preço único'} {tipo === 'simples' ? '*' : '(opcional)'}
             </label>
             <input
               id="prod-preco"
@@ -187,12 +230,14 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
               value={precoUnico}
               onChange={(e) => setPrecoUnico(e.target.value)}
               className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
-              aria-required="true"
+              aria-required={tipo === 'simples' ? 'true' : 'false'}
               aria-describedby={erros.precoUnico ? 'erro-prod-preco' : undefined}
             />
             {erros.precoUnico && <p id="erro-prod-preco" className="mt-1 text-sm text-red-400" role="alert">{erros.precoUnico}</p>}
           </div>
-        ) : (
+        )}
+
+        {tipo === 'variacoes' && (
           <div>
             <div className="flex items-center justify-between mb-3">
               <label className="text-sm font-medium text-[var(--admin-text-secondary)]">Variações *</label>
@@ -246,6 +291,34 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {tipo === 'dinamico' && (
+          <div>
+            {erros.subcategorias && (
+              <div className="flex items-center gap-2 mb-3 p-3 bg-red-900/20 border border-red-500/30 rounded-lg" role="alert">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <p className="text-sm text-red-400">{erros.subcategorias}</p>
+              </div>
+            )}
+            {erroDinamico && (
+              <div className="flex items-center gap-2 mb-3 p-3 bg-red-900/20 border border-red-500/30 rounded-lg" role="alert">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <p className="text-sm text-red-400">{erroDinamico}</p>
+              </div>
+            )}
+            <SubcategoriaForm
+              subcategorias={subcategorias}
+              onAdicionar={adicionarSubcategoria}
+              onRemover={removerSubcategoria}
+              onAtualizar={atualizarSubcategoria}
+              onAdicionarItem={adicionarItem}
+              onRemoverItem={removerItem}
+              onAtualizarItem={atualizarItem}
+              onMoverItem={moverItem}
+              onMover={moverSubcategoria}
+            />
           </div>
         )}
 

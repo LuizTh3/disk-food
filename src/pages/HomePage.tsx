@@ -161,10 +161,22 @@ export default function HomePage() {
           itens: itensPedido.map((item) => ({
             produtoId: item.itemId,
             nome: item.nome,
-            nomeVariacao: item.nomeVariacao,
+            ...(item.nomeVariacao != null ? { nomeVariacao: item.nomeVariacao } : {}),
             precoUnitario: item.precoUnitario,
             quantidade: item.quantidade,
             precoTotal: item.precoTotal,
+            ...(item.itensFilhos
+              ? {
+                  itensFilhos: item.itensFilhos.map((f) => ({
+                    itemId: f.itemId,
+                    itemNome: f.itemNome,
+                    subcategoriaTitulo: f.subcategoriaTitulo,
+                    quantidade: f.quantidade,
+                    precoCobrado: f.precoCobrado,
+                    modo: f.modo,
+                  })),
+                }
+              : {}),
           })),
           subtotal,
           taxaEntrega: 0,

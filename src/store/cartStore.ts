@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { ItemCarrinho, ItemCardapio, ItemPedido } from '../types'
+import { ItemCarrinho, ItemCardapio, ItemPedido, SelecaoDinamicaCarrinho } from '../types'
 
 interface CartState {
   itens: ItemCarrinho[]
@@ -11,11 +11,16 @@ interface CartState {
   subtotal: (menuItens: ItemCardapio[]) => number
   obterItensComDetalhes: (menuItens: ItemCardapio[]) => ItemPedido[]
   adicionarItens: (novosItens: ItemCarrinho[]) => void
+  adicionarProdutoDinamico: (produtoId: string, nome: string, precoBase: number, selecoes: SelecaoDinamicaCarrinho[], precoTotal: number) => void
+  removerGrupo: (grupoId: string) => void
 }
 
 function extrairProdutoId(itemId: string): string {
-  const idx = itemId.indexOf('__var_')
-  return idx === -1 ? itemId : itemId.slice(0, idx)
+  const varIdx = itemId.indexOf('__var_')
+  if (varIdx !== -1) return itemId.slice(0, varIdx)
+  const grupoIdx = itemId.indexOf('__grupo_')
+  if (grupoIdx !== -1) return itemId.slice(0, grupoIdx)
+  return itemId
 }
 
 export const useCartStore = create<CartState>()(
@@ -41,6 +46,10 @@ export const useCartStore = create<CartState>()(
         set((state) => {
           const existente = state.itens.find((i) => i.itemId === itemId)
           if (!existente) return state
+
+          if (existente.ehPaiDinamico && existente.grupoId) {
+            return { itens: state.itens.filter((i) => i.grupoId !== existente.grupoId) }
+          }
 
           if (existente.quantidade <= 1) {
             return { itens: state.itens.filter((i) => i.itemId !== itemId) }
@@ -76,6 +85,19 @@ export const useCartStore = create<CartState>()(
       obterItensComDetalhes: (menuItens: ItemCardapio[]) => {
         return get().itens
           .map((itemCarrinho) => {
+            if (itemCarrinho.ehPaiDinamico) {
+              const produtoId = extrairProdutoId(itemCarrinho.itemId)
+              const item = menuItens.find((i) => i.id === produtoId)
+              if (!item) return null
+              return {
+                itemId: itemCarrinho.itemId,
+                nome: item.nome,
+                precoUnitario: itemCarrinho.precoUnitario || 0,
+                quantidade: itemCarrinho.quantidade,
+                precoTotal: (itemCarrinho.precoUnitario || 0) * itemCarrinho.quantidade,
+                itensFilhos: itemCarrinho.itensFilhos,
+              } as ItemPedido
+            }
             const produtoId = extrairProdutoId(itemCarrinho.itemId)
             const item = menuItens.find((i) => i.id === produtoId)
             if (!item) return null
@@ -114,6 +136,37 @@ export const useCartStore = create<CartState>()(
 
           return { itens: Array.from(mapa.values()) }
         })
+      },
+
+      adicionarProdutoDinamico: (produtoId: string, _nome: string, _precoBase: number, selecoes: SelecaoDinamicaCarrinho[], precoTotal: number) => {
+        set((state) => {
+          const grupoId = selecoes.length > 0 ? selecoes[0].grupoId : `dinamico_${produtoId}_${Date.now()}`
+
+          const paiJaExiste = state.itens.find(
+            (i) => i.grupoId === grupoId && i.ehPaiDinamico
+          )
+          if (paiJaExiste) return state
+
+          const grupoMatchers = state.itens.filter((i) => i.grupoId === grupoId)
+          if (grupoMatchers.length > 0) return state
+
+          const pai: ItemCarrinho = {
+            itemId: `${produtoId}__grupo_${grupoId}`,
+            quantidade: 1,
+            precoUnitario: precoTotal,
+            grupoId,
+            ehPaiDinamico: true,
+            itensFilhos: selecoes,
+          }
+
+          return { itens: [...state.itens, pai] }
+        })
+      },
+
+      removerGrupo: (grupoId: string) => {
+        set((state) => ({
+          itens: state.itens.filter((i) => i.grupoId !== grupoId),
+        }))
       },
     }),
     {

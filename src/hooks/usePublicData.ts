@@ -46,7 +46,9 @@ export function usePublicData(): MenuData | null {
               imagem: p.imagemUrl,
               disponivel: p.ativo,
               temVariacoes: p.temVariacoes,
+              tipo: p.tipo,
               variacoes: p.variacoes,
+              subcategorias: p.subcategorias,
             })),
           }
 

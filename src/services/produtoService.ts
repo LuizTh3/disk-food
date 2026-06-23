@@ -34,6 +34,9 @@ export const produtoService = {
       return {
         id: d.id,
         ...data,
+        tipo: data.tipo || 'simples',
+        temVariacoes: data.tipo === 'variacoes',
+        subcategorias: data.subcategorias || [],
         createdAt: data.createdAt?.toDate() || new Date(),
         updatedAt: data.updatedAt?.toDate() || new Date(),
       } as Produto
@@ -76,6 +79,9 @@ export const produtoService = {
             return {
               id: d.id,
               ...data,
+              tipo: data.tipo || 'simples',
+              temVariacoes: data.tipo === 'variacoes',
+              subcategorias: data.subcategorias || [],
               createdAt: data.createdAt?.toDate() || new Date(),
               updatedAt: data.updatedAt?.toDate() || new Date(),
             } as Produto

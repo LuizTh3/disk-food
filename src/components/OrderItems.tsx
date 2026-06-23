@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus, ChevronRight } from 'lucide-react'
 import { ItemPedido } from '../types'
 import { formatarPreco } from '../utils/formatters'
 
@@ -37,6 +37,20 @@ export function OrderItems({ items, onUpdateQuantity, subtotal }: OrderItemsProp
               <p className="text-sm text-[var(--color-text-secondary)]">
                 {formatarPreco(item.precoUnitario)} × {item.quantidade}
               </p>
+              {item.itensFilhos && item.itensFilhos.length > 0 && (
+                <div className="pl-3 mt-1.5 space-y-0.5 border-l-2 border-[var(--color-border)]">
+                  {item.itensFilhos.map((filho, idx) => (
+                    <div key={idx} className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
+                      <ChevronRight className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{filho.itemNome}</span>
+                      {filho.precoCobrado > 0 && (
+                        <span className="shrink-0">{formatarPreco(filho.precoCobrado)}</span>
+                      )}
+                      <span className="shrink-0">x{filho.quantidade}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2 ml-3">

@@ -112,3 +112,56 @@ export const validarCelularE164 = (celular: string): string | null => {
   }
   return null
 }
+
+export const validarSubcategoria = (subcategoria: {
+  titulo: string
+  modo: string
+  limite: number
+}): string | null => {
+  if (!subcategoria.titulo || subcategoria.titulo.trim().length < 2) {
+    return 'O título da subcategoria deve ter no mínimo 2 caracteres.'
+  }
+  if (!['gratuito', 'pago'].includes(subcategoria.modo)) {
+    return 'Selecione um modo de precificação válido.'
+  }
+  if (subcategoria.limite < 0) {
+    return 'O limite não pode ser negativo.'
+  }
+  return null
+}
+
+export const validarSubcategoriaItem = (item: {
+  nome: string
+  valor: number
+}): string | null => {
+  if (!item.nome || item.nome.trim().length < 2) {
+    return 'O nome do item deve ter no mínimo 2 caracteres.'
+  }
+  if (item.valor < 0) {
+    return 'O valor não pode ser negativo.'
+  }
+  return null
+}
+
+export const validarSubcategorias = (subcategorias: {
+  titulo: string
+  modo: string
+  limite: number
+  itens: { nome: string; valor: number }[]
+}[]): string | null => {
+  if (!subcategorias || subcategorias.length === 0) {
+    return 'Adicione ao menos uma subcategoria.'
+  }
+  for (const sub of subcategorias) {
+    const erroSub = validarSubcategoria(sub)
+    if (erroSub) return `Subcategoria "${sub.titulo}": ${erroSub}`
+    if (!sub.itens || sub.itens.length === 0) {
+      return `Subcategoria "${sub.titulo}": adicione ao menos um item.`
+    }
+    for (const item of sub.itens) {
+      const erroItem = validarSubcategoriaItem(item)
+      if (erroItem) return `Item "${item.nome}" em "${sub.titulo}": ${erroItem}`
+    }
+  }
+  return null
+}

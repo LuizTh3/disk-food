@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
-import { ItemCardapio } from '../types'
+import { ItemCardapio, SelecaoDinamicaCarrinho } from '../types'
 import { useCartStore } from '../store/cartStore'
 import { ProductDetailModal } from './ProductDetailModal'
+import { DynamicProductModal } from './cliente/DynamicProductModal'
 
 interface ItemCardProps {
   item: ItemCardapio
@@ -10,9 +11,11 @@ interface ItemCardProps {
 
 export function ItemCard({ item }: ItemCardProps) {
   const [modalOpen, setModalOpen] = useState(false)
+  const [dynamicModalOpen, setDynamicModalOpen] = useState(false)
   const quantidade = useCartStore((state) => state.obterQuantidade(item.id))
   const adicionar = useCartStore((state) => state.adicionar)
   const remover = useCartStore((state) => state.remover)
+  const adicionarProdutoDinamico = useCartStore((state) => state.adicionarProdutoDinamico)
 
   const precoBaseFormatado = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -30,13 +33,21 @@ export function ItemCard({ item }: ItemCardProps) {
       }).format(menorPrecoVariacao)
     : null
 
+  const ehDinamico = item.tipo === 'dinamico'
+
   const handleClickProduct = () => {
-    setModalOpen(true)
+    if (ehDinamico) {
+      setDynamicModalOpen(true)
+    } else {
+      setModalOpen(true)
+    }
   }
 
   const handleAddClick = () => {
     if (item.temVariacoes && item.variacoes && item.variacoes.length > 0) {
       setModalOpen(true)
+    } else if (ehDinamico) {
+      setDynamicModalOpen(true)
     } else {
       adicionar(item.id, 1)
     }
@@ -45,6 +56,11 @@ export function ItemCard({ item }: ItemCardProps) {
   const handleAdicionarDoModal = (payload: { itemId: string; quantidade: number; nomeVariacao?: string; precoUnitario: number }) => {
     adicionar(payload.itemId, payload.quantidade, payload.nomeVariacao, payload.precoUnitario)
     setModalOpen(false)
+  }
+
+  const handleAdicionarDinamico = (selecoes: SelecaoDinamicaCarrinho[], precoTotal: number) => {
+    adicionarProdutoDinamico(item.id, item.nome, item.preco, selecoes, precoTotal)
+    setDynamicModalOpen(false)
   }
 
   return (
@@ -88,11 +104,13 @@ export function ItemCard({ item }: ItemCardProps) {
               <span className="font-semibold text-[var(--color-primary)] text-lg">
                 {menorPrecoVariacaoFormatado
                   ? <>a partir de {menorPrecoVariacaoFormatado}</>
-                  : precoBaseFormatado}
+                  : ehDinamico
+                    ? <>a partir de {precoBaseFormatado}</>
+                    : precoBaseFormatado}
               </span>
 
             <div className="flex items-center gap-2">
-              {!item.temVariacoes && quantidade > 0 && (
+              {!item.temVariacoes && !ehDinamico && quantidade > 0 && (
                 <>
                   <button
                     onClick={() => remover(item.id)}
@@ -118,12 +136,21 @@ export function ItemCard({ item }: ItemCardProps) {
         </div>
       </div>
 
-      <ProductDetailModal
-        item={item}
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onAdicionar={handleAdicionarDoModal}
-      />
+      {ehDinamico ? (
+        <DynamicProductModal
+          item={item}
+          isOpen={dynamicModalOpen}
+          onClose={() => setDynamicModalOpen(false)}
+          onAdicionar={handleAdicionarDinamico}
+        />
+      ) : (
+        <ProductDetailModal
+          item={item}
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onAdicionar={handleAdicionarDoModal}
+        />
+      )}
     </>
   )
 }
