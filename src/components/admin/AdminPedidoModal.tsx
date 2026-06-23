@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { Pedido, StatusPedido } from '../../types'
 import { pedidoService } from '../../services/pedidoService'
 import { usuarioService } from '../../services/usuarioService'
 import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarMensagemRetirada, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
+import { FreightEditor } from './FreightEditor'
+import { CancelOrderModal } from './CancelOrderModal'
 
 interface AdminPedidoModalProps {
   pedido: Pedido
@@ -23,10 +25,17 @@ const statusLabels: Record<string, string> = {
 
 export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoModalProps) {
   const [frete, setFrete] = useState('')
-  const [motivoCancelamento, setMotivoCancelamento] = useState('')
   const [mostrarFrete, setMostrarFrete] = useState(false)
-  const [mostrarCancelamento, setMostrarCancelamento] = useState(false)
+  const [editandoFrete, setEditandoFrete] = useState(false)
+  const [mostrarModalCancelamento, setMostrarModalCancelamento] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [nomeCliente, setNomeCliente] = useState('')
+
+  useEffect(() => {
+    usuarioService.buscarPerfil(pedido.usuarioId).then((perfil) => {
+      if (perfil) setNomeCliente(perfil.nome)
+    })
+  }, [pedido.usuarioId])
 
   const handleReceber = async () => {
     setEnviando(true)
@@ -45,16 +54,29 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
     }
   }
 
-  const handleCancelar = async () => {
+  const handleCancelar = async (motivo: string) => {
     setEnviando(true)
     try {
       await pedidoService.atualizarStatus(pedido.id, 'cancelado', {
-        motivoCancelamento: motivoCancelamento.trim() || undefined,
+        motivoCancelamento: motivo,
       })
+      setMostrarModalCancelamento(false)
       onAtualizar()
-      setMostrarCancelamento(false)
     } catch {
       alert('Erro ao cancelar pedido. Tente novamente.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const handleSalvarFrete = async (novoValor: number) => {
+    setEnviando(true)
+    try {
+      await pedidoService.atualizarTaxaEntrega(pedido.id, novoValor)
+      setEditandoFrete(false)
+      onAtualizar()
+    } catch {
+      alert('Erro ao editar frete. Tente novamente.')
     } finally {
       setEnviando(false)
     }
@@ -115,6 +137,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   }
 
   return (
+    <>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
@@ -125,6 +148,11 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
             <h2 className="text-xl font-bold text-[var(--admin-text)]">
               Pedido #{pedido.numeroPedido || '-'}
             </h2>
+            {nomeCliente && (
+              <p className="text-sm font-medium text-[var(--admin-text)]">
+                Cliente: {nomeCliente}
+              </p>
+            )}
             <p className="text-sm text-[var(--admin-text-secondary)]">
               {new Date(pedido.createdAt).toLocaleString('pt-BR')}
             </p>
@@ -149,13 +177,31 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
             <h3 className="text-sm font-semibold text-[var(--admin-text)] mb-2">Itens</h3>
             <div className="space-y-2">
               {pedido.itens.map((item, idx) => (
-                <div key={idx} className="flex justify-between text-sm">
-                  <span className="text-[var(--admin-text)]">
-                    {item.quantidade}x {item.nome}{item.nomeVariacao ? ` - ${item.nomeVariacao}` : ''}
-                  </span>
-                  <span className="text-[var(--admin-text-secondary)]">
-                    R$ {item.precoTotal.toFixed(2).replace('.', ',')}
-                  </span>
+                <div key={idx}>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[var(--admin-text)]">
+                      {item.quantidade}x {item.nome}{item.nomeVariacao ? ` - ${item.nomeVariacao}` : ''}
+                    </span>
+                    <span className="text-[var(--admin-text-secondary)]">
+                      R$ {item.precoTotal.toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                  {item.itensFilhos && item.itensFilhos.length > 0 && (
+                    <div className="ml-4 mt-1 space-y-0.5">
+                      {item.itensFilhos.map((filho, fIdx) => (
+                        <div key={fIdx} className="flex justify-between text-xs text-[var(--admin-text-secondary)]">
+                          <span>
+                            {filho.subcategoriaTitulo}: {filho.itemNome}
+                          </span>
+                          <span>
+                            {filho.precoCobrado > 0
+                              ? `R$ ${filho.precoCobrado.toFixed(2).replace('.', ',')}`
+                              : 'Grátis'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -188,11 +234,19 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               {pedido.formaPagamento.charAt(0).toUpperCase() + pedido.formaPagamento.slice(1)}
             </p>
             {pedido.modalidade === 'delivery' && pedido.enderecoEntrega && (
-              <p className="text-[var(--admin-text)]">
-                <span className="font-medium">Endereco:</span>{' '}
-                {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}{' '}
-                {pedido.enderecoEntrega.bairro && `- ${pedido.enderecoEntrega.bairro}`}
-              </p>
+              <>
+                <p className="text-[var(--admin-text)]">
+                  <span className="font-medium">Endereco:</span>{' '}
+                  {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}{' '}
+                  {pedido.enderecoEntrega.bairro && `- ${pedido.enderecoEntrega.bairro}`}
+                </p>
+                {pedido.enderecoEntrega.referencia && (
+                  <p className="text-[var(--admin-text-secondary)]">
+                    <span className="font-medium">Ponto de referencia:</span>{' '}
+                    {pedido.enderecoEntrega.referencia}
+                  </p>
+                )}
+              </>
             )}
             {pedido.observacoes && (
               <p className="text-[var(--admin-text-secondary)]">
@@ -222,20 +276,13 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
             </div>
           )}
 
-          {/* Input de Cancelamento */}
-          {mostrarCancelamento && (
-            <div className="border-t border-[var(--admin-border)] pt-4">
-              <label className="block text-sm font-medium text-[var(--admin-text)] mb-2">
-                Motivo do cancelamento (opcional)
-              </label>
-              <input
-                type="text"
-                value={motivoCancelamento}
-                onChange={(e) => setMotivoCancelamento(e.target.value)}
-                placeholder="Informe o motivo"
-                className="w-full px-3 py-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-bg)] text-[var(--admin-text)] focus:outline-none focus:ring-2 focus:ring-[var(--admin-primary)]"
-              />
-            </div>
+          {/* Editor de Frete (em preparo) */}
+          {editandoFrete && pedido.modalidade === 'delivery' && (
+            <FreightEditor
+              valorAtual={pedido.taxaEntrega}
+              onSalvar={handleSalvarFrete}
+              onCancelar={() => setEditandoFrete(false)}
+            />
           )}
 
           {/* Acoes */}
@@ -269,34 +316,46 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                     Receber pedido
                   </button>
                 )}
-                {!mostrarCancelamento ? (
-                  <button
-                    onClick={() => setMostrarCancelamento(true)}
-                    disabled={enviando}
-                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
-                  >
-                    Cancelar pedido
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleCancelar}
-                    disabled={enviando}
-                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
-                  >
-                    Confirmar cancelamento
-                  </button>
-                )}
+                <button
+                  onClick={() => setMostrarModalCancelamento(true)}
+                  disabled={enviando}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleCliente}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
+                >
+                  Cliente
+                </button>
               </>
             )}
 
             {pedido.status === 'em_preparo' && (
               <>
+                {pedido.modalidade === 'delivery' && !editandoFrete && (
+                  <button
+                    onClick={() => setEditandoFrete(true)}
+                    disabled={enviando}
+                    className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-60"
+                  >
+                    Editar frete
+                  </button>
+                )}
                 <button
                   onClick={handleEnviarEntrega}
                   disabled={enviando}
                   className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-60"
                 >
                   {pedido.modalidade === 'delivery' ? 'Enviar para entrega' : 'Pronto para retirada'}
+                </button>
+                <button
+                  onClick={() => setMostrarModalCancelamento(true)}
+                  disabled={enviando}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
+                >
+                  Cancelar
                 </button>
                 <button
                   onClick={handleCliente}
@@ -308,16 +367,49 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
             )}
 
             {(pedido.status === 'saiu_para_entrega' || pedido.status === 'pronto_para_retirada') && (
+              <>
+                <button
+                  onClick={handleFinalizar}
+                  disabled={enviando}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                >
+                  {pedido.modalidade === 'delivery' ? 'Finalizar entrega' : 'Finalizar retirada'}
+                </button>
+                <button
+                  onClick={() => setMostrarModalCancelamento(true)}
+                  disabled={enviando}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleCliente}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
+                >
+                  Cliente
+                </button>
+              </>
+            )}
+
+            {pedido.status === 'entregue' && (
               <button
-                onClick={handleFinalizar}
-                disabled={enviando}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
+                onClick={handleContato}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-text-secondary)] bg-[var(--admin-border)] hover:bg-[var(--admin-text-secondary)] hover:text-white transition-colors"
               >
-                {pedido.modalidade === 'delivery' ? 'Finalizar entrega' : 'Finalizar retirada'}
+                Entrar em contato
               </button>
             )}
 
-            {(pedido.status === 'em_preparo' || pedido.status === 'aguardando') && (
+            {pedido.status === 'retirado' && (
+              <button
+                onClick={handleContato}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-text-secondary)] bg-[var(--admin-border)] hover:bg-[var(--admin-text-secondary)] hover:text-white transition-colors"
+              >
+                Entrar em contato
+              </button>
+            )}
+
+            {pedido.status === 'cancelado' && (
               <button
                 onClick={handleContato}
                 className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-text-secondary)] bg-[var(--admin-border)] hover:bg-[var(--admin-text-secondary)] hover:text-white transition-colors"
@@ -329,5 +421,12 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
         </div>
       </div>
     </div>
+
+      <CancelOrderModal
+        aberto={mostrarModalCancelamento}
+        onFechar={() => setMostrarModalCancelamento(false)}
+        onConfirmar={handleCancelar}
+      />
+    </>
   )
 }

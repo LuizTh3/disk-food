@@ -1,4 +1,6 @@
+import { useState, useEffect } from 'react'
 import { Pedido } from '../../types'
+import { usuarioService } from '../../services/usuarioService'
 
 interface AdminPedidoCardProps {
   pedido: Pedido
@@ -26,6 +28,14 @@ const statusColors: Record<string, string> = {
 }
 
 export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
+  const [nomeCliente, setNomeCliente] = useState<string>('')
+
+  useEffect(() => {
+    usuarioService.buscarPerfil(pedido.usuarioId).then((perfil) => {
+      if (perfil) setNomeCliente(perfil.nome)
+    })
+  }, [pedido.usuarioId])
+
   const resumoItens = pedido.itens
     .map((item) => `${item.quantidade}x ${item.nome}`)
     .join(', ')
@@ -53,7 +63,7 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
 
       <div className="space-y-1 mb-3">
         <p className="text-sm text-[var(--admin-text)]">
-          <span className="font-medium">Cliente:</span> {pedido.itens.length > 0 ? '---' : '---'}
+          <span className="font-medium">Cliente:</span> {nomeCliente || '---'}
         </p>
         <p className="text-sm text-[var(--admin-text-secondary)] line-clamp-1">
           {resumoItens}
@@ -65,6 +75,7 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
 
       <button
         onClick={onExpandir}
+        aria-label="Expandir detalhes do pedido"
         className="w-full py-2 px-4 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
       >
         Expandir

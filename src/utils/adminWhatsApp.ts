@@ -1,7 +1,5 @@
 /**
  * Utilitários de geração de mensagens WhatsApp para o painel admin.
- *
- * Todas as mensagens são textuais, formais e sem emojis.
  */
 
 import { Pedido, MetodoPagamento } from '../types'
@@ -14,13 +12,24 @@ function getSaudacao(): string {
 }
 
 function formatarTelefoneWhatsApp(telefone: string): string {
-  const digitos = telefone.replace(/\D/g, '')
-  return digitos
+  return telefone.replace(/\D/g, '')
 }
 
-function formatarItens(pedido: Pedido): string {
+function formatarItensDetalhados(pedido: Pedido): string {
   return pedido.itens
-    .map((item) => `- ${item.quantidade}x ${item.nome}`)
+    .map((item) => {
+      const linhas: string[] = []
+      linhas.push(`${item.quantidade}x ${item.nome}${item.nomeVariacao ? ` (${item.nomeVariacao})` : ''} - R$ ${item.precoTotal.toFixed(2).replace('.', ',')}`)
+      if (item.itensFilhos && item.itensFilhos.length > 0) {
+        for (const filho of item.itensFilhos) {
+          const valor = filho.precoCobrado > 0
+            ? `R$ ${filho.precoCobrado.toFixed(2).replace('.', ',')}`
+            : 'Grátis'
+          linhas.push(`  ${filho.subcategoriaTitulo}: ${filho.itemNome} - ${valor}`)
+        }
+      }
+      return linhas.join('\n')
+    })
     .join('\n')
 }
 
@@ -39,88 +48,71 @@ function formatarEndereco(pedido: Pedido): string {
   if (!pedido.enderecoEntrega) return 'Endereco nao informado'
   const e = pedido.enderecoEntrega
   const parts = [e.logradouro, e.numero, e.bairro, e.cidade].filter(Boolean)
-  return `Endereco: ${parts.join(', ')}`
+  let texto = `Endereco: ${parts.join(', ')}`
+  if (e.referencia) {
+    texto += `\nPonto de referencia: ${e.referencia}`
+  }
+  return texto
 }
 
 export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): string {
-  const linhasBase: string[] = [
-    `${getSaudacao()}, ${nomeCliente}!`,
+  const linhas: string[] = [
+    `${getSaudacao()}, ${nomeCliente}! Recebemos o seu pedido #${pedido.numeroPedido}! 🎉`,
     '',
-    'Pedido recebido e em preparo.',
+    'Aqui estao os detalhes:',
     '',
-    `Pedido: #${pedido.numeroPedido}`,
+    formatarItensDetalhados(pedido),
     '',
-    'Itens:',
-    formatarItens(pedido),
-    '',
-    `Subtotal: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
+    `Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`,
   ]
 
-  if (pedido.modalidade !== 'retirada') {
-    const freteTexto = pedido.taxaEntrega > 0
-      ? `Frete: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`
-      : 'Frete: Gratis'
-    linhasBase.push(freteTexto)
+  if (pedido.modalidade === 'delivery') {
+    linhas.push(formatarEndereco(pedido))
   }
 
-  const linhas: string[] = [
-    ...linhasBase,
+  linhas.push(
+    '',
     `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
     '',
-    `Pagamento: ${formatarPagamento(pedido.formaPagamento)}`,
-    formatarEndereco(pedido),
-    '',
-    'Agradecemos a preferencia!',
-  ]
+    'Obrigado pela preferência!!',
+  )
 
   return linhas.join('\n')
 }
 
 export function gerarMensagemContato(pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `${getSaudacao()}, ${nomeCliente}!`,
+    `${getSaudacao()}, ${nomeCliente}! 😊`,
     '',
-    `Estamos entrando em contato referente ao seu pedido #${pedido.numeroPedido}.`,
+    'Aqui esta o resumo do seu pedido:',
     '',
-    'Itens:',
-    formatarItens(pedido),
+    formatarItensDetalhados(pedido),
     '',
     `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
-    '',
-    'Como podemos ajudar?',
   ]
 
   return linhas.join('\n')
 }
 
-export function gerarMensagemEntrega(pedido: Pedido, nomeCliente: string): string {
+export function gerarMensagemEntrega(_pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `Ola, ${nomeCliente}!`,
+    `Oba, ${nomeCliente}! O seu pedido ja saiu para entrega! 🚗💨`,
     '',
-    `Seu pedido #${pedido.numeroPedido} saiu para entrega.`,
+    'Fique atento ao seu celular e motoboy.',
     '',
-    formatarEndereco(pedido),
-    '',
-    `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
-    '',
-    'Obrigado pela preferencia!',
+    'Obrigado pela preferência!!',
   ]
 
   return linhas.join('\n')
 }
 
-export function gerarMensagemRetirada(pedido: Pedido, nomeCliente: string): string {
+export function gerarMensagemRetirada(_pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `Ola, ${nomeCliente}!`,
+    `Oba, ${nomeCliente}! O seu pedido ja esta pronto para retirada! 🎉`,
     '',
-    `Seu pedido #${pedido.numeroPedido} esta pronto para retirada.`,
+    'Passe no endereco do estabelecimento para buscar.',
     '',
-    'Itens:',
-    formatarItens(pedido),
-    '',
-    `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
-    '',
-    'Obrigado pela preferencia!',
+    'Obrigado pela preferência!!',
   ]
 
   return linhas.join('\n')
