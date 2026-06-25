@@ -48,7 +48,8 @@ function formatarEndereco(pedido: Pedido): string {
   if (!pedido.enderecoEntrega) return 'Endereco nao informado'
   const e = pedido.enderecoEntrega
   const parts = [e.logradouro, e.numero, e.bairro, e.cidade].filter(Boolean)
-  let texto = `Endereco: ${parts.join(', ')}`
+  let texto = `Endereco de entrega: ${parts.join(', ')}`
+  texto += `\n`
   if (e.referencia) {
     texto += `\nPonto de referencia: ${e.referencia}`
   }
@@ -57,13 +58,13 @@ function formatarEndereco(pedido: Pedido): string {
 
 export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `${getSaudacao()}, ${nomeCliente}! Recebemos o seu pedido #${pedido.numeroPedido}! 🎉`,
+    `${getSaudacao()}, ${nomeCliente}! Recebemos o seu pedido #${pedido.numeroPedido}. Confira os detalhes:`,
     '',
-    'Aqui estao os detalhes:',
-    '',
+    'Itens do pedido:',
     formatarItensDetalhados(pedido),
     '',
     `Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`,
+    '',
   ]
 
   if (pedido.modalidade === 'delivery') {
@@ -72,9 +73,14 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
 
   linhas.push(
     '',
+    `Subtotal dos produtos: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
+    '',
+    `Taxa de entrega: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`,
+    '',
     `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
     '',
-    'Obrigado pela preferência!!',
+    '*Por favor, confirme se deseja prosseguir com o pedido informando "SIM" nesta conversa.*',
+    'Agradecemos pela preferência!',
   )
 
   return linhas.join('\n')
