@@ -42,7 +42,7 @@ export function OrderItems({ items, onUpdateQuantity, subtotal }: OrderItemsProp
                   {item.itensFilhos.map((filho, idx) => (
                     <div key={idx} className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
                       <ChevronRight className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{filho.itemNome}</span>
+                      <span className="truncate">{filho.subcategoriaTitulo}: {filho.itemNome}</span>
                       {filho.precoCobrado > 0 && (
                         <span className="shrink-0">{formatarPreco(filho.precoCobrado)}</span>
                       )}

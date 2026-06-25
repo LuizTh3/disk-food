@@ -73,7 +73,7 @@ export default function HomePage() {
       const numero = digitos.slice(4)
       setField('contato', `${ddd} ${numero.slice(0, 5)}-${numero.slice(5)}`)
     }
-    if (formData.tipoPedido === 'delivery' && formData.endereco === '' && usuario.endereco) {
+    if (formData.endereco === '' && usuario.endereco) {
       const enderecoStr = [usuario.endereco.logradouro, usuario.endereco.numero, usuario.endereco.bairro, usuario.endereco.cidade]
         .filter(Boolean)
         .join(', ')
@@ -183,19 +183,23 @@ export default function HomePage() {
           total: subtotal,
           formaPagamento: formData.metodoPagamento || 'pix',
           modalidade: formData.tipoPedido || 'mesa',
-          mesaId: formData.mesaId || undefined,
-          mesaIdentificador: formData.mesaIdentificador || undefined,
-          nomeCliente: formData.tipoPedido === 'mesa' ? formData.nome.trim() : undefined,
-          contato: formData.tipoPedido === 'mesa' ? formData.contato : undefined,
-          enderecoEntrega: formData.tipoPedido === 'delivery'
-            ? {
-                logradouro: formData.endereco,
-                numero: '',
-                bairro: '',
-                cidade: '',
-                referencia: formData.pontoReferencia,
-              }
-            : null,
+          ...(formData.mesaId ? {
+            mesaId: formData.mesaId,
+            mesaIdentificador: formData.mesaIdentificador || '',
+          } : {}),
+          ...(formData.tipoPedido === 'mesa' ? {
+            nomeCliente: formData.nome.trim(),
+            contato: formData.contato,
+          } : {}),
+          ...(formData.tipoPedido === 'delivery' && formData.endereco.trim() ? {
+            enderecoEntrega: {
+              logradouro: formData.endereco,
+              numero: '',
+              bairro: '',
+              cidade: '',
+              referencia: formData.pontoReferencia,
+            },
+          } : {}),
           status: 'aguardando',
           observacoes: formData.observacoes,
           troco: formData.troco,
@@ -322,7 +326,6 @@ export default function HomePage() {
           <div className="animate-in fade-in slide-in-from-top-2 duration-200">
             <MesaCheckoutForm
               mesaId={formData.mesaId}
-              nomeCliente={formData.nome}
               contato={formData.contato}
               errorContato={errors.contato}
               onSelectMesa={(id, ident) => {
@@ -330,7 +333,6 @@ export default function HomePage() {
                 setField('mesaIdentificador', ident)
                 useCartStore.getState().setMesa(id, ident)
               }}
-              onChangeNome={(value) => setField('nome', value)}
               onChangeContato={(value) => setField('contato', value)}
             />
           </div>

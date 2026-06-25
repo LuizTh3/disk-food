@@ -20,7 +20,7 @@ export function CategorySection({ id, categoria, itens }: CategorySectionProps) 
       <h2 className="font-sora text-xl font-bold text-[var(--color-text-primary)] mb-4">
         {categoria.nome}
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="flex flex-col gap-3">
         {itens.map((item) => (
           <ItemCard key={item.id} item={item} />
         ))}

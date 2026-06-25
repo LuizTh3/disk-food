@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Minus } from 'lucide-react'
+import { Plus, Minus, ImageIcon } from 'lucide-react'
 import { ItemCardapio, SelecaoDinamicaCarrinho } from '../types'
 import { useCartStore } from '../store/cartStore'
 import { ProductDetailModal } from './ProductDetailModal'
@@ -12,6 +12,7 @@ interface ItemCardProps {
 export function ItemCard({ item }: ItemCardProps) {
   const [modalOpen, setModalOpen] = useState(false)
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false)
+  const [imgError, setImgError] = useState(false)
   const quantidade = useCartStore((state) => state.obterQuantidade(item.id))
   const adicionar = useCartStore((state) => state.adicionar)
   const remover = useCartStore((state) => state.remover)
@@ -65,49 +66,31 @@ export function ItemCard({ item }: ItemCardProps) {
 
   return (
     <>
-      <div className="bg-[var(--color-card-bg)] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden flex flex-col">
-        {item.imagem && (
-          <div
-            className="w-full h-40 overflow-hidden cursor-pointer"
-            onClick={handleClickProduct}
-          >
-            <img
-              src={item.imagem}
-              alt={item.nome}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.style.display = 'none'
-              }}
-            />
-          </div>
-        )}
-
-        <div className="p-4 flex flex-col flex-grow">
+      <div className="bg-[var(--color-card-bg)] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden flex flex-row items-stretch">
+        <div className="flex flex-col flex-1 p-4 gap-1">
           <h3
-            className="font-sora font-semibold text-[var(--color-text-primary)] mb-1 cursor-pointer hover:text-[var(--color-primary)] transition-colors"
+            className="font-sora font-semibold text-[var(--color-text-primary)] cursor-pointer hover:text-[var(--color-primary)] transition-colors"
             onClick={handleClickProduct}
           >
             {item.nome}
           </h3>
           {item.descricao && (
             <p
-              className="text-sm text-[var(--color-text-secondary)] mb-2 line-clamp-2 cursor-pointer"
+              className="text-sm text-[var(--color-text-secondary)] line-clamp-2 cursor-pointer"
               onClick={handleClickProduct}
             >
               {item.descricao}
             </p>
           )}
 
-            <div className="flex items-center justify-between mt-auto pt-2">
-              <span className="font-semibold text-[var(--color-primary)] text-lg">
-                {menorPrecoVariacaoFormatado
-                  ? <>a partir de {menorPrecoVariacaoFormatado}</>
-                  : ehDinamico
-                    ? <>a partir de {precoBaseFormatado}</>
-                    : precoBaseFormatado}
-              </span>
+          <div className="flex items-center justify-between mt-auto pt-2">
+            <span className="font-semibold text-[var(--color-primary)] text-lg">
+              {menorPrecoVariacaoFormatado
+                ? <>a partir de {menorPrecoVariacaoFormatado}</>
+                : ehDinamico
+                  ? <>a partir de {precoBaseFormatado}</>
+                  : precoBaseFormatado}
+            </span>
 
             <div className="flex items-center gap-2">
               {!item.temVariacoes && !ehDinamico && quantidade > 0 && (
@@ -133,6 +116,25 @@ export function ItemCard({ item }: ItemCardProps) {
               </button>
             </div>
           </div>
+        </div>
+
+        <div
+          className="relative w-28 sm:w-28 aspect-square rounded-xl overflow-hidden cursor-pointer flex-shrink-0 self-center mr-3 my-3"
+          onClick={handleClickProduct}
+        >
+          {item.imagem && !imgError ? (
+            <img
+              src={item.imagem}
+              alt={item.nome}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[var(--color-card-bg)]">
+              <ImageIcon className="w-8 h-8 text-[var(--color-text-secondary)]/30" />
+            </div>
+          )}
         </div>
       </div>
 

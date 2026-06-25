@@ -197,7 +197,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                       {item.itensFilhos.map((filho, fIdx) => (
                         <div key={fIdx} className="flex justify-between text-xs text-[var(--admin-text-secondary)]">
                           <span>
-                            {filho.subcategoriaTitulo}: {filho.itemNome}
+                            {filho.subcategoriaTitulo}: {filho.itemNome} x{filho.quantidade}
                           </span>
                           <span>
                             {filho.precoCobrado > 0

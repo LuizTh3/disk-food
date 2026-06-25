@@ -7,6 +7,7 @@ export function PerfilForm() {
   const [nome, setNome] = useState('')
   const [telefone, setTelefone] = useState('')
   const [endereco, setEndereco] = useState('')
+  const [referencia, setReferencia] = useState('')
   const [erros, setErros] = useState<Record<string, string>>({})
   const [salvo, setSalvo] = useState(false)
 
@@ -15,6 +16,7 @@ export function PerfilForm() {
       setNome(usuario.nome || '')
       setTelefone(usuario.telefone || '')
       setEndereco(usuario.endereco?.logradouro ?? '')
+      setReferencia(usuario.endereco?.referencia ?? '')
     }
   }, [usuario])
 
@@ -35,7 +37,7 @@ export function PerfilForm() {
     atualizarPerfil({
       nome,
       telefone,
-      endereco: endereco ? { logradouro: endereco, numero: '', bairro: '', cidade: '' } : undefined,
+      endereco: endereco ? { logradouro: endereco, numero: '', bairro: '', cidade: '', referencia: referencia || undefined } : undefined,
     })
 
     setSalvo(true)
@@ -90,6 +92,20 @@ export function PerfilForm() {
           onChange={(e) => setEndereco(e.target.value)}
           rows={3}
           className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors resize-none"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="referencia" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Ponto de Referência
+        </label>
+        <input
+          id="referencia"
+          type="text"
+          value={referencia}
+          onChange={(e) => setReferencia(e.target.value)}
+          placeholder="Próximo a..."
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
         />
       </div>
 

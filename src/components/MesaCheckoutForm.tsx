@@ -4,21 +4,17 @@ import { aplicarMascaraTelefone, extrairDigitosTelefone } from '../utils/formatt
 
 interface MesaCheckoutFormProps {
   mesaId: string | null
-  nomeCliente: string
   contato: string
   errorContato?: string
   onSelectMesa: (mesaId: string, identificador: string) => void
-  onChangeNome: (value: string) => void
   onChangeContato: (value: string) => void
 }
 
 export function MesaCheckoutForm({
   mesaId,
-  nomeCliente,
   contato,
   errorContato,
   onSelectMesa,
-  onChangeNome,
   onChangeContato,
 }: MesaCheckoutFormProps) {
   const { mesas, loading } = useMesas()
@@ -64,20 +60,6 @@ export function MesaCheckoutForm({
             </button>
           ))}
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="mesa-nome" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
-          Nome do Cliente
-        </label>
-        <input
-          id="mesa-nome"
-          type="text"
-          value={nomeCliente}
-          onChange={(e) => onChangeNome(e.target.value)}
-          placeholder="Seu nome"
-          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
-        />
       </div>
 
       <div>
