@@ -64,7 +64,7 @@ export interface MenuData {
  * Tipos para o modal de finalização de pedido.
  */
 
-export type TipoPedido = 'retirada' | 'delivery'
+export type TipoPedido = 'mesa' | 'delivery'
 
 export type MetodoPagamento = 'pix' | 'dinheiro' | 'credito' | 'debito'
 
@@ -87,6 +87,8 @@ export interface OrderFormData {
   metodoPagamento: MetodoPagamento | null
   troco: string
   observacoes: string
+  mesaId: string | null
+  mesaIdentificador: string | null
 }
 
 export interface ValidationResult {
@@ -166,6 +168,14 @@ export interface ImageUploadResult {
  * Tipos de usuário e pedidos.
  */
 
+export interface Mesa {
+  id: string
+  identificador: string
+  ordem: number
+  createdAt: Date
+  updatedAt: Date
+}
+
 export interface Endereco {
   logradouro: string
   numero: string
@@ -188,9 +198,8 @@ export type StatusPedido =
   | 'aguardando'
   | 'em_preparo'
   | 'saiu_para_entrega'
-  | 'pronto_para_retirada'
   | 'entregue'
-  | 'retirado'
+  | 'finalizado'
   | 'cancelado'
 
 export interface ItemPedidoFirestore {
@@ -221,6 +230,10 @@ export interface Pedido {
   total: number
   formaPagamento: MetodoPagamento
   modalidade: TipoPedido
+  mesaId?: string
+  mesaIdentificador?: string
+  nomeCliente?: string
+  contato?: string
   enderecoEntrega?: Endereco | null
   status: StatusPedido
   motivoCancelamento?: string

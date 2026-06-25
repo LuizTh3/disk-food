@@ -1,6 +1,7 @@
-import { X, Home, Package } from 'lucide-react'
+import { X, Home, Package, User } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useUserStore } from '../store/userStore'
+import { LogoutButton } from './cliente/LogoutButton'
 
 interface SidebarProps {
   isOpen: boolean
@@ -75,6 +76,20 @@ export function Sidebar({ isOpen, onClose, onOpenLogin }: SidebarProps) {
             <Package className="w-5 h-5" />
             <span>Pedidos</span>
           </button>
+
+          {isLoggedIn && (
+            <>
+              <hr className="border-[var(--color-border)] my-2" />
+              <button
+                onClick={() => { navigate('/perfil'); onClose() }}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[var(--color-primary)]/5 text-[var(--color-text-primary)] font-medium transition-colors text-left"
+              >
+                <User className="w-5 h-5" />
+                <span>Perfil</span>
+              </button>
+              <LogoutButton />
+            </>
+          )}
         </div>
       </nav>
     </div>

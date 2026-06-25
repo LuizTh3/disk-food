@@ -11,9 +11,8 @@ const statusColors: Record<string, string> = {
   aguardando: 'bg-gray-100 text-gray-800',
   em_preparo: 'bg-yellow-100 text-yellow-800',
   saiu_para_entrega: 'bg-orange-100 text-orange-800',
-  pronto_para_retirada: 'bg-orange-100 text-orange-800',
   entregue: 'bg-green-100 text-green-800',
-  retirado: 'bg-green-100 text-green-800',
+  finalizado: 'bg-green-100 text-green-800',
   cancelado: 'bg-red-100 text-red-800',
 }
 
@@ -44,6 +43,12 @@ export function OrderHistoryItem({ pedido, destacado = false }: OrderHistoryItem
       <p className="text-sm text-[var(--color-text-primary)] mb-1">
         {totalItens} {totalItens === 1 ? 'item' : 'itens'} - {formatarPreco(pedido.total)}
       </p>
+
+      {pedido.modalidade === 'mesa' && pedido.mesaIdentificador && (
+        <p className="text-xs text-[var(--color-text-secondary)] mb-1">
+          Mesa: {pedido.mesaIdentificador}
+        </p>
+      )}
 
       {pedido.status === 'aguardando' && (
         <p className="text-xs text-[var(--color-text-secondary)] mb-2">

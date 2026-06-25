@@ -11,6 +11,8 @@ const estadoInicial: OrderFormData = {
   metodoPagamento: null,
   troco: '',
   observacoes: '',
+  mesaId: null,
+  mesaIdentificador: null,
 }
 
 interface UseOrderFormReturn {
@@ -79,6 +81,12 @@ export function useOrderForm(): UseOrderFormReturn {
 
     const erroContato = validarContato(formData.contato)
     if (erroContato) novosErros.contato = erroContato
+
+    if (formData.tipoPedido === 'mesa') {
+      if (!formData.mesaId) {
+        novosErros.mesaId = 'Selecione uma mesa'
+      }
+    }
 
     if (formData.tipoPedido === 'delivery') {
       const erroEndereco = validarEndereco(formData.endereco)

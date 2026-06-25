@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { ClipboardList } from 'lucide-react'
 import { useAdminPedidos } from '../hooks/admin/useAdminPedidos'
 import { AdminPedidoCard } from '../components/admin/AdminPedidoCard'
 import { AdminPedidoModal } from '../components/admin/AdminPedidoModal'
-import { Pedido } from '../types'
+import { StatusFilter } from '../components/admin/StatusFilter'
+import { Pedido, StatusPedido } from '../types'
 
 export default function AdminPedidosPage() {
   const { pedidos, pedidosAguardando, loading } = useAdminPedidos()
   const [pedidoSelecionado, setPedidoSelecionado] = useState<Pedido | null>(null)
+  const [filtroStatus, setFiltroStatus] = useState<StatusPedido | 'todos'>('todos')
+
+  const pedidosFiltrados = useMemo(() => {
+    if (filtroStatus === 'todos') return pedidos
+    return pedidos.filter((p) => p.status === filtroStatus)
+  }, [pedidos, filtroStatus])
 
   const handleAtualizar = () => {
     setPedidoSelecionado(null)
@@ -33,14 +40,18 @@ export default function AdminPedidosPage() {
             <div key={i} className="h-32 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl animate-pulse" />
           ))}
         </div>
-      ) : pedidos.length === 0 ? (
-        <div className="text-center py-12">
-          <ClipboardList className="w-12 h-12 mx-auto text-[var(--admin-text-secondary)] mb-4" />
-          <p className="text-[var(--admin-text-secondary)]">Nenhum pedido recebido ainda.</p>
-        </div>
       ) : (
-        <div className="space-y-4">
-          {pedidos.map((pedido: Pedido) => (
+        <>
+          <StatusFilter value={filtroStatus} onChange={setFiltroStatus} />
+
+          {pedidosFiltrados.length === 0 ? (
+            <div className="text-center py-12">
+              <ClipboardList className="w-12 h-12 mx-auto text-[var(--admin-text-secondary)] mb-4" />
+              <p className="text-[var(--admin-text-secondary)]">Nenhum pedido encontrado para este filtro.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {pedidosFiltrados.map((pedido: Pedido) => (
             <AdminPedidoCard
               key={pedido.id}
               pedido={pedido}
@@ -48,6 +59,8 @@ export default function AdminPedidosPage() {
             />
           ))}
         </div>
+      )}
+        </>
       )}
 
       {pedidoSelecionado && (

@@ -1,4 +1,4 @@
-import { Store, Truck } from 'lucide-react'
+import { Table2, Truck } from 'lucide-react'
 import { TipoPedido } from '../types'
 
 interface OrderTypeSelectorProps {
@@ -21,17 +21,17 @@ export function OrderTypeSelector({ value, onChange }: OrderTypeSelectorProps) {
         <button
           type="button"
           role="radio"
-          aria-checked={value === 'retirada'}
-          onClick={() => onChange('retirada')}
+          aria-checked={value === 'mesa'}
+          onClick={() => onChange('mesa')}
           className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
-            value === 'retirada'
+            value === 'mesa'
               ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10'
               : 'border-[var(--color-border)] hover:border-[var(--color-text-secondary)]'
           }`}
         >
-          <Store className={`w-6 h-6 ${value === 'retirada' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`} />
-          <span className={`font-medium ${value === 'retirada' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-primary)]'}`}>
-            Retirada
+          <Table2 className={`w-6 h-6 ${value === 'mesa' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`} />
+          <span className={`font-medium ${value === 'mesa' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-primary)]'}`}>
+            Mesa
           </span>
         </button>
 

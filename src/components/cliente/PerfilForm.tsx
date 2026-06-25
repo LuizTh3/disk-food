@@ -1,0 +1,110 @@
+import { useState, useEffect } from 'react'
+import { useUserStore } from '../../store/userStore'
+import { validarNome, validarContato } from '../../utils/validators'
+
+export function PerfilForm() {
+  const { usuario, atualizarPerfil } = useUserStore()
+  const [nome, setNome] = useState('')
+  const [telefone, setTelefone] = useState('')
+  const [endereco, setEndereco] = useState('')
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [salvo, setSalvo] = useState(false)
+
+  useEffect(() => {
+    if (usuario) {
+      setNome(usuario.nome || '')
+      setTelefone(usuario.telefone || '')
+      setEndereco(usuario.endereco?.logradouro ?? '')
+    }
+  }, [usuario])
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setSalvo(false)
+
+    const novosErros: Record<string, string> = {}
+    const erroNome = validarNome(nome)
+    const erroContato = validarContato(telefone)
+
+    if (erroNome) novosErros.nome = erroNome
+    if (erroContato) novosErros.contato = erroContato
+
+    setErros(novosErros)
+    if (Object.keys(novosErros).length > 0) return
+
+    atualizarPerfil({
+      nome,
+      telefone,
+      endereco: endereco ? { logradouro: endereco, numero: '', bairro: '', cidade: '' } : undefined,
+    })
+
+    setSalvo(true)
+    setTimeout(() => setSalvo(false), 3000)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6 p-4">
+      <div>
+        <label htmlFor="nome" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Nome
+        </label>
+        <input
+          id="nome"
+          type="text"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          aria-required="true"
+          aria-describedby={erros.nome ? 'erro-nome' : undefined}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
+        />
+        {erros.nome && (
+          <p id="erro-nome" role="alert" className="mt-1 text-sm text-red-600">{erros.nome}</p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="contato" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Número de Contato
+        </label>
+        <input
+          id="contato"
+          type="tel"
+          value={telefone}
+          onChange={(e) => setTelefone(e.target.value)}
+          aria-required="true"
+          aria-describedby={erros.contato ? 'erro-contato' : undefined}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
+        />
+        {erros.contato && (
+          <p id="erro-contato" role="alert" className="mt-1 text-sm text-red-600">{erros.contato}</p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="endereco" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Endereço
+        </label>
+        <textarea
+          id="endereco"
+          value={endereco}
+          onChange={(e) => setEndereco(e.target.value)}
+          rows={3}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors resize-none"
+        />
+      </div>
+
+      {salvo && (
+        <p role="status" className="text-sm text-green-600 font-medium">
+          Dados salvos com sucesso!
+        </p>
+      )}
+
+      <button
+        type="submit"
+        className="w-full py-3 px-6 rounded-lg bg-[var(--color-primary)] text-white font-semibold hover:opacity-90 transition-opacity"
+      >
+        Salvar alterações
+      </button>
+    </form>
+  )
+}

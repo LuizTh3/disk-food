@@ -129,7 +129,7 @@ export function OrderDetail() {
             <span className={`text-sm font-semibold px-3 py-1 rounded-full ${
               pedido.status === 'cancelado'
                 ? 'bg-red-100 text-red-800'
-                : pedido.status === 'entregue' || pedido.status === 'retirado'
+                : pedido.status === 'entregue' || pedido.status === 'finalizado'
                 ? 'bg-green-100 text-green-800'
                 : pedido.status === 'aguardando'
                 ? 'bg-gray-100 text-gray-800'

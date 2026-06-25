@@ -14,7 +14,6 @@ export function Header({ estabelecimento, onOpenLogin }: HeaderProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const { theme, toggle } = useTheme()
-
   return (
     <>
       <header className="bg-[var(--color-card-bg)] shadow-sm transition-colors duration-300">

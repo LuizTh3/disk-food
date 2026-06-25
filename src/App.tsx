@@ -3,9 +3,11 @@ import './styles/theme.css'
 import './styles/fonts.css'
 import './styles/admin-theme.css'
 import HomePage from './pages/HomePage'
+import PerfilPage from './pages/PerfilPage'
 import AdminPage from './pages/AdminPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPedidosPage from './pages/AdminPedidosPage'
+import { AdminMesasPage } from './pages/admin/AdminMesasPage'
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute'
 import EstabelecimentoForm from './components/admin/EstabelecimentoForm'
 import CategoriaList from './components/admin/CategoriaList'
@@ -18,6 +20,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/perfil" element={<PerfilPage />} />
         <Route path="/pedidos" element={<OrderHistory />} />
         <Route path="/pedidos/:id" element={<OrderDetail />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -27,6 +30,7 @@ function App() {
             <Route path="categorias" element={<CategoriaList />} />
             <Route path="produtos" element={<ProdutoList />} />
             <Route path="pedidos" element={<AdminPedidosPage />} />
+            <Route path="mesas" element={<AdminMesasPage />} />
           </Route>
         </Route>
       </Routes>

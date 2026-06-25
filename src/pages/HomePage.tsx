@@ -8,7 +8,7 @@ import { Layout } from '../components/Layout'
 import { OrderModal } from '../components/OrderModal'
 import { OrderItems } from '../components/OrderItems'
 import { OrderTypeSelector } from '../components/OrderTypeSelector'
-import { PickupForm } from '../components/PickupForm'
+import { MesaCheckoutForm } from '../components/MesaCheckoutForm'
 import { DeliveryForm } from '../components/DeliveryForm'
 import { PaymentSelector } from '../components/PaymentSelector'
 import { CustomerInfo } from '../components/CustomerInfo'
@@ -182,7 +182,11 @@ export default function HomePage() {
           taxaEntrega: 0,
           total: subtotal,
           formaPagamento: formData.metodoPagamento || 'pix',
-          modalidade: formData.tipoPedido || 'retirada',
+          modalidade: formData.tipoPedido || 'mesa',
+          mesaId: formData.mesaId || undefined,
+          mesaIdentificador: formData.mesaIdentificador || undefined,
+          nomeCliente: formData.tipoPedido === 'mesa' ? formData.nome.trim() : undefined,
+          contato: formData.tipoPedido === 'mesa' ? formData.contato : undefined,
           enderecoEntrega: formData.tipoPedido === 'delivery'
             ? {
                 logradouro: formData.endereco,
@@ -224,6 +228,10 @@ export default function HomePage() {
     if (!formData.tipoPedido) return false
     if (formData.nome.trim().length < 3) return false
     if (formData.contato.replace(/\D/g, '').length < 10) return false
+
+    if (formData.tipoPedido === 'mesa') {
+      if (!formData.mesaId) return false
+    }
 
     if (formData.tipoPedido === 'delivery') {
       if (formData.endereco.trim().length < 10) return false
@@ -294,24 +302,36 @@ export default function HomePage() {
           value={formData.tipoPedido}
           onChange={(tipo) => {
             setField('tipoPedido', tipo)
+            useCartStore.getState().setTipoPedido(tipo)
             // Limpar campos específicos de delivery ao mudar de tipo
-            if (tipo === 'retirada') {
+            if (tipo !== 'delivery') {
               setField('endereco', '')
               setField('pontoReferencia', '')
               setField('metodoPagamento', null)
               setField('troco', '')
             }
+            if (tipo !== 'mesa') {
+              setField('mesaId', null)
+              setField('mesaIdentificador', null)
+            }
           }}
         />
 
         {/* Formulário específico do tipo de pedido */}
-        {formData.tipoPedido === 'retirada' && (
+        {formData.tipoPedido === 'mesa' && (
           <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-            <PickupForm
+            <MesaCheckoutForm
+              mesaId={formData.mesaId}
+              nomeCliente={formData.nome}
               contato={formData.contato}
               errorContato={errors.contato}
+              onSelectMesa={(id, ident) => {
+                setField('mesaId', id)
+                setField('mesaIdentificador', ident)
+                useCartStore.getState().setMesa(id, ident)
+              }}
+              onChangeNome={(value) => setField('nome', value)}
               onChangeContato={(value) => setField('contato', value)}
-              onBlurContato={() => validateField('contato')}
             />
           </div>
         )}

@@ -66,6 +66,16 @@ export const validarVariacoes = (variacoes: { quantidade: number; unidade: strin
   return null
 }
 
+export const validarIdentificadorMesa = (identificador: string, existentes: string[]): string | null => {
+  if (!identificador || identificador.trim().length === 0) {
+    return 'O identificador da mesa não pode estar vazio.'
+  }
+  if (existentes.includes(identificador.trim().toLowerCase())) {
+    return 'Já existe uma mesa com este identificador.'
+  }
+  return null
+}
+
 export const validarContato = (contato: string): string | null => {
   const digitos = contato.replace(/\D/g, '')
   if (digitos.length < 10) {

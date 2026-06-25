@@ -1,12 +1,18 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { ItemCarrinho, ItemCardapio, ItemPedido, SelecaoDinamicaCarrinho } from '../types'
+import { ItemCarrinho, ItemCardapio, ItemPedido, SelecaoDinamicaCarrinho, TipoPedido } from '../types'
 
 interface CartState {
   itens: ItemCarrinho[]
+  tipoPedido: TipoPedido | null
+  mesaId: string | null
+  mesaIdentificador: string | null
   adicionar: (itemId: string, quantidade?: number, nomeVariacao?: string, precoUnitario?: number) => void
   remover: (itemId: string) => void
   limpar: () => void
+  setTipoPedido: (tipo: TipoPedido | null) => void
+  setMesa: (mesaId: string, identificador: string) => void
+  limparMesa: () => void
   obterQuantidade: (itemId: string) => number
   subtotal: (menuItens: ItemCardapio[]) => number
   obterItensComDetalhes: (menuItens: ItemCardapio[]) => ItemPedido[]
@@ -27,6 +33,9 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       itens: [],
+      tipoPedido: null,
+      mesaId: null,
+      mesaIdentificador: null,
 
       adicionar: (itemId: string, quantidade = 1, nomeVariacao?: string, precoUnitario?: number) => {
         set((state) => {
@@ -63,7 +72,13 @@ export const useCartStore = create<CartState>()(
         })
       },
 
-      limpar: () => set({ itens: [] }),
+      setTipoPedido: (tipo) => set({ tipoPedido: tipo }),
+
+      setMesa: (mesaId, identificador) => set({ mesaId, mesaIdentificador: identificador }),
+
+      limparMesa: () => set({ mesaId: null, mesaIdentificador: null }),
+
+      limpar: () => set({ itens: [], tipoPedido: null, mesaId: null, mesaIdentificador: null }),
 
       obterQuantidade: (itemId: string) => {
         const item = get().itens.find((i) => i.itemId === itemId)
@@ -171,7 +186,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'diskfood-cart',
-      partialize: (state) => ({ itens: state.itens }),
+      partialize: (state) => ({ itens: state.itens, tipoPedido: state.tipoPedido, mesaId: state.mesaId, mesaIdentificador: state.mesaIdentificador }),
     }
   )
 )

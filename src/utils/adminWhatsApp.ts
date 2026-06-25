@@ -44,7 +44,12 @@ function formatarPagamento(metodo: MetodoPagamento): string {
 }
 
 function formatarEndereco(pedido: Pedido): string {
-  if (pedido.modalidade === 'retirada') return 'Modalidade: Retirada'
+  if (pedido.modalidade === 'mesa') {
+    let texto = `Mesa: ${pedido.mesaIdentificador || 'Nao informada'}`
+    if (pedido.nomeCliente) texto += `\nCliente: ${pedido.nomeCliente}`
+    if (pedido.contato) texto += `\nContato: ${pedido.contato}`
+    return texto
+  }
   if (!pedido.enderecoEntrega) return 'Endereco nao informado'
   const e = pedido.enderecoEntrega
   const parts = [e.logradouro, e.numero, e.bairro, e.cidade].filter(Boolean)
@@ -63,25 +68,31 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
     'Itens do pedido:',
     formatarItensDetalhados(pedido),
     '',
-    `Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`,
-    '',
   ]
 
-  if (pedido.modalidade === 'delivery') {
+  if (pedido.modalidade === 'mesa') {
     linhas.push(formatarEndereco(pedido))
+    linhas.push('')
+    linhas.push(`Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`)
+    linhas.push('')
+    linhas.push('O garçom levara as maquinas para pagamento ate a mesa.')
+    linhas.push('Agradecemos pela preferência!')
+  } else {
+    linhas.push(`Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`)
+    linhas.push('')
+    linhas.push(formatarEndereco(pedido))
+    linhas.push(
+      '',
+      `Subtotal dos produtos: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
+      '',
+      `Taxa de entrega: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`,
+      '',
+      `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
+      '',
+      '*Por favor, confirme se deseja prosseguir com o pedido informando "SIM" nesta conversa.*',
+      'Agradecemos pela preferência!',
+    )
   }
-
-  linhas.push(
-    '',
-    `Subtotal dos produtos: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
-    '',
-    `Taxa de entrega: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`,
-    '',
-    `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
-    '',
-    '*Por favor, confirme se deseja prosseguir com o pedido informando "SIM" nesta conversa.*',
-    'Agradecemos pela preferência!',
-  )
 
   return linhas.join('\n')
 }
@@ -119,6 +130,17 @@ export function gerarMensagemRetirada(_pedido: Pedido, nomeCliente: string): str
     'Passe no endereco do estabelecimento para buscar.',
     '',
     'Obrigado pela preferência!!',
+  ]
+
+  return linhas.join('\n')
+}
+
+export function gerarMensagemMesaPronta(pedido: Pedido, nomeCliente: string): string {
+  const mesaStr = pedido.mesaIdentificador ? ` na mesa ${pedido.mesaIdentificador}` : ''
+  const linhas: string[] = [
+    `Ola, ${nomeCliente}! Seu pedido #${pedido.numeroPedido} ja esta pronto${mesaStr}! 🎉`,
+    '',
+    'Agradecemos pela preferência e bom apetite!',
   ]
 
   return linhas.join('\n')

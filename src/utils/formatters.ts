@@ -56,11 +56,11 @@ export const formatarDataPedido = (data: Date): string => {
 export const formatarStatusPedido = (status: string): string => {
   const mapa: Record<string, string> = {
     recebido: 'Recebido',
+    aguardando: 'Aguardando',
     em_preparo: 'Em preparo',
     saiu_para_entrega: 'Saiu para entrega',
-    pronto_para_retirada: 'Pronto para retirada',
     entregue: 'Entregue',
-    retirado: 'Retirado',
+    finalizado: 'Finalizado',
     cancelado: 'Cancelado',
   }
   return mapa[status] || status

@@ -11,9 +11,8 @@ const statusLabels: Record<string, string> = {
   aguardando: 'Aguardando',
   em_preparo: 'Em preparo',
   saiu_para_entrega: 'Saiu para entrega',
-  pronto_para_retirada: 'Pronto para retirada',
   entregue: 'Entregue',
-  retirado: 'Retirado',
+  finalizado: 'Finalizado',
   cancelado: 'Cancelado',
 }
 
@@ -21,9 +20,8 @@ const statusColors: Record<string, string> = {
   aguardando: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300',
   em_preparo: 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300',
   saiu_para_entrega: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
-  pronto_para_retirada: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   entregue: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
-  retirado: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
+  finalizado: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
   cancelado: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
 }
 
@@ -31,10 +29,14 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
   const [nomeCliente, setNomeCliente] = useState<string>('')
 
   useEffect(() => {
-    usuarioService.buscarPerfil(pedido.usuarioId).then((perfil) => {
-      if (perfil) setNomeCliente(perfil.nome)
-    })
-  }, [pedido.usuarioId])
+    if (pedido.nomeCliente) {
+      setNomeCliente(pedido.nomeCliente)
+    } else {
+      usuarioService.buscarPerfil(pedido.usuarioId).then((perfil) => {
+        if (perfil) setNomeCliente(perfil.nome)
+      })
+    }
+  }, [pedido.usuarioId, pedido.nomeCliente])
 
   const resumoItens = pedido.itens
     .map((item) => `${item.quantidade}x ${item.nome}`)
@@ -44,9 +46,18 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
     <div className="bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-start gap-2">
-          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${pedido.modalidade === 'delivery' ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300' : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'}`}>
-            {pedido.modalidade === 'delivery' ? 'Entrega' : 'Retirada'}
+          <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
+            pedido.modalidade === 'delivery'
+              ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300'
+              : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+          }`}>
+            {pedido.modalidade === 'delivery' ? 'Entrega' : 'Mesa'}
           </span>
+          {pedido.modalidade === 'mesa' && pedido.mesaIdentificador && (
+            <span className="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+              {pedido.mesaIdentificador}
+            </span>
+          )}
           <div>
             <h3 className="font-bold text-[var(--admin-text)]">
               Pedido #{pedido.numeroPedido || '-'}

@@ -24,9 +24,12 @@ export function useWhatsAppMessage(): UseWhatsAppMessageReturn {
     linhas.push(`💰 Subtotal: ${formatarPreco(subtotal)}`)
     linhas.push('')
 
-    if (formData.tipoPedido === 'retirada') {
-      linhas.push('📍 Retirada')
-      linhas.push(`Endereço: ${CONFIG.pickupAddress}`)
+    if (formData.tipoPedido === 'mesa') {
+      linhas.push('📍 Mesa')
+      linhas.push(`Mesa: ${formData.mesaIdentificador}`)
+      linhas.push('Forma de pagamento: A combinar (garçom)')
+      linhas.push(`👤 Nome: ${formData.nome}`)
+      linhas.push(`📞 Contato: ${formData.contato}`)
     } else {
       linhas.push('📍 Delivery')
       linhas.push(`Endereço: ${formData.endereco}`)
@@ -34,26 +37,26 @@ export function useWhatsAppMessage(): UseWhatsAppMessageReturn {
         linhas.push(`Ponto de referência: ${formData.pontoReferencia}`)
       }
       linhas.push('Frete: A combinar')
-    }
-    linhas.push(`Contato: ${formData.contato}`)
-    linhas.push('')
-
-    if (formData.tipoPedido === 'delivery' && formData.metodoPagamento) {
-      const metodoFormatado = formData.metodoPagamento.charAt(0).toUpperCase() + formData.metodoPagamento.slice(1)
-      linhas.push(`💳 Pagamento: ${metodoFormatado}`)
-      if (formData.metodoPagamento === 'dinheiro') {
-        if (formData.troco.trim()) {
-          const valorTroco = parseFloat(formData.troco.replace(',', '.'))
-          linhas.push(`Troco para: ${formatarPreco(valorTroco)}`)
-        } else {
-          linhas.push('Troco: Não precisa de troco')
-        }
-      }
+      linhas.push(`Contato: ${formData.contato}`)
       linhas.push('')
-    }
 
-    linhas.push(`👤 Nome: ${formData.nome}`)
-    linhas.push(`📞 Contato: ${formData.contato}`)
+      if (formData.metodoPagamento) {
+        const metodoFormatado = formData.metodoPagamento.charAt(0).toUpperCase() + formData.metodoPagamento.slice(1)
+        linhas.push(`💳 Pagamento: ${metodoFormatado}`)
+        if (formData.metodoPagamento === 'dinheiro') {
+          if (formData.troco.trim()) {
+            const valorTroco = parseFloat(formData.troco.replace(',', '.'))
+            linhas.push(`Troco para: ${formatarPreco(valorTroco)}`)
+          } else {
+            linhas.push('Troco: Não precisa de troco')
+          }
+        }
+        linhas.push('')
+      }
+
+      linhas.push(`👤 Nome: ${formData.nome}`)
+      linhas.push(`📞 Contato: ${formData.contato}`)
+    }
 
     if (formData.observacoes.trim()) {
       linhas.push(`📝 Obs: ${formData.observacoes.trim()}`)

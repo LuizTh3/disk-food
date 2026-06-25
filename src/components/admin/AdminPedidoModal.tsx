@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { Pedido, StatusPedido } from '../../types'
 import { pedidoService } from '../../services/pedidoService'
 import { usuarioService } from '../../services/usuarioService'
-import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarMensagemRetirada, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
+import { gerarMensagemRecebimento, gerarMensagemContato, gerarMensagemEntrega, gerarMensagemRetirada, gerarMensagemMesaPronta, gerarUrlWhatsApp } from '../../utils/adminWhatsApp'
 import { FreightEditor } from './FreightEditor'
 import { CancelOrderModal } from './CancelOrderModal'
 
@@ -17,9 +17,8 @@ const statusLabels: Record<string, string> = {
   aguardando: 'Aguardando',
   em_preparo: 'Em preparo',
   saiu_para_entrega: 'Saiu para entrega',
-  pronto_para_retirada: 'Pronto para retirada',
   entregue: 'Entregue',
-  retirado: 'Retirado',
+  finalizado: 'Finalizado',
   cancelado: 'Cancelado',
 }
 
@@ -85,17 +84,21 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   const handleEnviarEntrega = async () => {
     setEnviando(true)
     try {
-      const novoStatus: StatusPedido = pedido.modalidade === 'delivery' ? 'saiu_para_entrega' : 'pronto_para_retirada'
+      const novoStatus: StatusPedido = pedido.modalidade === 'delivery' ? 'saiu_para_entrega' : 'finalizado'
       await pedidoService.atualizarStatus(pedido.id, novoStatus)
       onAtualizar()
 
-      // Abrir WhatsApp com notificacao
       const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
-      if (perfil) {
+      const nomeCliente = pedido.nomeCliente || perfil?.nome || 'Cliente'
+      const contato = pedido.contato || perfil?.telefone
+
+      if (contato) {
         const mensagem = pedido.modalidade === 'delivery'
-          ? gerarMensagemEntrega(pedido, perfil.nome)
-          : gerarMensagemRetirada(pedido, perfil.nome)
-        const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+          ? gerarMensagemEntrega(pedido, nomeCliente)
+          : pedido.modalidade === 'mesa'
+            ? gerarMensagemMesaPronta(pedido, nomeCliente)
+            : gerarMensagemRetirada(pedido, nomeCliente)
+        const url = gerarUrlWhatsApp(contato, mensagem)
         window.open(url, '_blank')
       }
     } catch {
@@ -108,8 +111,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   const handleFinalizar = async () => {
     setEnviando(true)
     try {
-      const novoStatus: StatusPedido = pedido.modalidade === 'delivery' ? 'entregue' : 'retirado'
-      await pedidoService.atualizarStatus(pedido.id, novoStatus)
+      await pedidoService.atualizarStatus(pedido.id, 'entregue')
       onAtualizar()
     } catch {
       alert('Erro ao finalizar pedido. Tente novamente.')
@@ -120,18 +122,22 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
 
   const handleCliente = async () => {
     const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
-    if (perfil) {
-      const mensagem = gerarMensagemRecebimento(pedido, perfil.nome)
-      const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+    const nomeCliente = pedido.nomeCliente || perfil?.nome || 'Cliente'
+    const contato = pedido.contato || perfil?.telefone
+    if (contato) {
+      const mensagem = gerarMensagemRecebimento(pedido, nomeCliente)
+      const url = gerarUrlWhatsApp(contato, mensagem)
       window.open(url, '_blank')
     }
   }
 
   const handleContato = async () => {
     const perfil = await usuarioService.buscarPerfil(pedido.usuarioId)
-    if (perfil) {
-      const mensagem = gerarMensagemContato(pedido, perfil.nome)
-      const url = gerarUrlWhatsApp(perfil.telefone, mensagem)
+    const nomeCliente = pedido.nomeCliente || perfil?.nome || 'Cliente'
+    const contato = pedido.contato || perfil?.telefone
+    if (contato) {
+      const mensagem = gerarMensagemContato(pedido, nomeCliente)
+      const url = gerarUrlWhatsApp(contato, mensagem)
       window.open(url, '_blank')
     }
   }
@@ -229,6 +235,21 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
 
           {/* Pagamento e Endereco */}
           <div className="border-t border-[var(--admin-border)] pt-4 space-y-2 text-sm">
+            {pedido.modalidade === 'mesa' && pedido.mesaIdentificador && (
+              <p className="text-[var(--admin-text)]">
+                <span className="font-medium">Mesa:</span> {pedido.mesaIdentificador}
+              </p>
+            )}
+            {pedido.modalidade === 'mesa' && pedido.nomeCliente && (
+              <p className="text-[var(--admin-text)]">
+                <span className="font-medium">Cliente:</span> {pedido.nomeCliente}
+              </p>
+            )}
+            {pedido.modalidade === 'mesa' && pedido.contato && (
+              <p className="text-[var(--admin-text)]">
+                <span className="font-medium">Contato:</span> {pedido.contato}
+              </p>
+            )}
             <p className="text-[var(--admin-text)]">
               <span className="font-medium">Pagamento:</span>{' '}
               {pedido.formaPagamento.charAt(0).toUpperCase() + pedido.formaPagamento.slice(1)}
@@ -348,7 +369,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                   disabled={enviando}
                   className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-60"
                 >
-                  {pedido.modalidade === 'delivery' ? 'Enviar para entrega' : 'Pronto para retirada'}
+                  {pedido.modalidade === 'delivery' ? 'Enviar para entrega' : pedido.modalidade === 'mesa' ? 'Finalizar' : 'Pronto para retirada'}
                 </button>
                 <button
                   onClick={() => setMostrarModalCancelamento(true)}
@@ -366,14 +387,14 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               </>
             )}
 
-            {(pedido.status === 'saiu_para_entrega' || pedido.status === 'pronto_para_retirada') && (
+            {pedido.status === 'saiu_para_entrega' && (
               <>
                 <button
                   onClick={handleFinalizar}
                   disabled={enviando}
                   className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors disabled:opacity-60"
                 >
-                  {pedido.modalidade === 'delivery' ? 'Finalizar entrega' : 'Finalizar retirada'}
+                  Finalizar entrega
                 </button>
                 <button
                   onClick={() => setMostrarModalCancelamento(true)}
@@ -400,7 +421,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               </button>
             )}
 
-            {pedido.status === 'retirado' && (
+            {pedido.status === 'finalizado' && (
               <button
                 onClick={handleContato}
                 className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--admin-text-secondary)] bg-[var(--admin-border)] hover:bg-[var(--admin-text-secondary)] hover:text-white transition-colors"
