@@ -164,7 +164,7 @@ export function DynamicProductModal({
                         const qtd = selecoes[subItem.id] || 0
                         const gratisSempre = subItem.valor === 0
                         const gratisDinamico = isItemGratuito(sub.id, subItem.id)
-                        const mostrarGratis = gratisSempre || gratisDinamico
+                        const mostrarGratis = (gratisSempre || gratisDinamico) && sub.modo !== 'gratuito'
                         const mostrarPreco = subItem.valor > 0 && sub.modo !== 'gratuito' && !gratisDinamico
 
                         return (
