@@ -64,6 +64,9 @@ export function DeliveryForm({
           placeholder="Próximo a..."
           className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
         />
+        <p className="text-red-400 mt-1 text-xs">
+          Frete: Você receberá uma mensagem via WhatsApp com as informações do frete.
+        </p>
       </div>
 
       <div>

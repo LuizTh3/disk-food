@@ -34,7 +34,7 @@ export function OrderConfirmationModal({ isOpen, onClose }: OrderConfirmationMod
           Pedido enviado!
         </h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-          Em instantes voce recebera uma mensagem do estabelecimento confirmando seu pedido.
+          Em instantes você receberá uma mensagem via WhatsApp do estabelecimento confirmando seu pedido e informando o valor do frete.
         </p>
 
         <div className="flex flex-col gap-3">

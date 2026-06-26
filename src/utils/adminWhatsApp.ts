@@ -87,10 +87,9 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
       '',
       `Taxa de entrega: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`,
       '',
-      `Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`,
+      `*Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}*`,
       '',
       '*Por favor, confirme se deseja prosseguir com o pedido informando "SIM" nesta conversa.*',
-      'Agradecemos pela preferência!',
     )
   }
 
