@@ -13,7 +13,7 @@ interface ProdutoFormProps {
   onCancel: () => void
 }
 
-const UNIDADES: UnidadeMedida[] = ['ml', 'g', 'mg', 'L', 'unidade', 'bolas']
+const UNIDADES: UnidadeMedida[] = ['ml', 'g', 'mg', 'L', 'unidade']
 
 export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCancel }) => {
   const { categorias } = useCategorias()

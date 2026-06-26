@@ -9,6 +9,9 @@ import {
   onAuthStateChanged,
   setPersistence,
   browserLocalPersistence,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  updatePassword,
   User as FirebaseUser,
   Unsubscribe,
 } from 'firebase/auth'
@@ -26,5 +29,15 @@ export const adminAuthService = {
 
   onAuthStateChanged(callback: (user: FirebaseUser | null) => void): Unsubscribe {
     return onAuthStateChanged(auth, callback)
+  },
+
+  async reautenticarESenha(senhaAtual: string, novaSenha: string): Promise<boolean> {
+    const user = auth.currentUser
+    if (!user || !user.email) return false
+
+    const credential = EmailAuthProvider.credential(user.email, senhaAtual)
+    await reauthenticateWithCredential(user, credential)
+    await updatePassword(user, novaSenha)
+    return true
   },
 }

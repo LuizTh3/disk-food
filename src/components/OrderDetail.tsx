@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ShoppingBag } from 'lucide-react'
 import { pedidoService } from '../services/pedidoService'
+import { produtoService } from '../services/produtoService'
 import { useCartStore } from '../store/cartStore'
 import { Pedido, ItemCarrinho } from '../types'
 import { formatarPreco, formatarStatusPedido, formatarDataPedido } from '../utils/formatters'
@@ -14,6 +15,7 @@ export function OrderDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [adicionado, setAdicionado] = useState(false)
+  const [imagensItens, setImagensItens] = useState<Record<string, string | null>>({})
 
   const adicionarItens = useCartStore((state) => state.adicionarItens)
 
@@ -25,6 +27,14 @@ export function OrderDetail() {
         const p = await pedidoService.buscarPorId(id)
         if (p) {
           setPedido(p)
+          // Resolver imagens dos produtos dinamicamente
+          const produtos = await produtoService.list({ ativo: true })
+          const mapaImagens: Record<string, string | null> = {}
+          for (const item of p.itens) {
+            const produto = produtos.find((prod) => prod.id === item.produtoId)
+            mapaImagens[item.produtoId] = produto?.imagemUrl || null
+          }
+          setImagensItens(mapaImagens)
         } else {
           setError('Pedido não encontrado.')
         }
@@ -152,7 +162,11 @@ export function OrderDetail() {
             </h2>
             <div className="bg-[var(--color-card-bg)] rounded-xl border border-[var(--color-border)] px-4">
               {pedido.itens.map((item, index) => (
-                <OrderDetailItem key={`${item.produtoId}-${index}`} item={item} />
+                <OrderDetailItem
+                  key={`${item.produtoId}-${index}`}
+                  item={item}
+                  imagemUrl={imagensItens[item.produtoId] || item.imagemUrl}
+                />
               ))}
             </div>
           </div>

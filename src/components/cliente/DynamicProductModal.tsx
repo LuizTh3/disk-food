@@ -91,7 +91,7 @@ export function DynamicProductModal({
       >
         <div className="relative">
           {item.imagem && (
-            <div className="w-full h-48 overflow-hidden">
+            <div className="w-full h-64 sm:h-72 overflow-hidden">
               <img
                 src={item.imagem}
                 alt={item.nome}

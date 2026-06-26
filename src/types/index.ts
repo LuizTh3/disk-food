@@ -152,11 +152,11 @@ export interface Produto {
 
 export interface Variacao {
   quantidade: number
-  unidade: 'ml' | 'g' | 'mg' | 'L' | 'unidade' | 'bolas'
+  unidade: 'ml' | 'g' | 'mg' | 'L' | 'unidade'
   preco: number
 }
 
-export type UnidadeMedida = 'ml' | 'g' | 'mg' | 'L' | 'unidade' | 'bolas'
+export type UnidadeMedida = 'ml' | 'g' | 'mg' | 'L' | 'unidade'
 
 export interface ImageUploadResult {
   url: string
@@ -201,6 +201,21 @@ export type StatusPedido =
   | 'entregue'
   | 'finalizado'
   | 'cancelado'
+
+export type OrderDeliveryState =
+  | 'frete_definido'
+  | 'aguardando_confirmacao'
+  | 'em_preparo'
+  | 'em_entrega'
+  | 'concluido'
+  | 'cancelado'
+
+export interface OrderTransitionPayload {
+  orderId: string
+  action: string
+  reason: string
+  novoFrete?: number
+}
 
 export interface ItemPedidoFirestore {
   produtoId: string

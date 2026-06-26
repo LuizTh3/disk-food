@@ -75,7 +75,6 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
     linhas.push('')
     linhas.push(`Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}`)
     linhas.push('')
-    linhas.push('O garçom levara as maquinas para pagamento ate a mesa.')
     linhas.push('Agradecemos pela preferência!')
   } else {
     linhas.push(`Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`)
@@ -99,7 +98,7 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
 
 export function gerarMensagemContato(pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `${getSaudacao()}, ${nomeCliente}! 😊`,
+    `${getSaudacao()}, ${nomeCliente}!`,
     '',
     'Aqui esta o resumo do seu pedido:',
     '',
@@ -118,29 +117,6 @@ export function gerarMensagemEntrega(_pedido: Pedido, nomeCliente: string): stri
     'Fique atento ao seu celular e motoboy.',
     '',
     'Obrigado pela preferência!!',
-  ]
-
-  return linhas.join('\n')
-}
-
-export function gerarMensagemRetirada(_pedido: Pedido, nomeCliente: string): string {
-  const linhas: string[] = [
-    `Oba, ${nomeCliente}! O seu pedido ja esta pronto para retirada! 🎉`,
-    '',
-    'Passe no endereco do estabelecimento para buscar.',
-    '',
-    'Obrigado pela preferência!!',
-  ]
-
-  return linhas.join('\n')
-}
-
-export function gerarMensagemMesaPronta(pedido: Pedido, nomeCliente: string): string {
-  const mesaStr = pedido.mesaIdentificador ? ` na mesa ${pedido.mesaIdentificador}` : ''
-  const linhas: string[] = [
-    `Ola, ${nomeCliente}! Seu pedido #${pedido.numeroPedido} ja esta pronto${mesaStr}! 🎉`,
-    '',
-    'Agradecemos pela preferência e bom apetite!',
   ]
 
   return linhas.join('\n')

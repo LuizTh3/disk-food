@@ -175,3 +175,23 @@ export const validarSubcategorias = (subcategorias: {
   }
   return null
 }
+
+export const validarSenha = (senha: string): string | null => {
+  if (!senha || senha.length < 6) {
+    return 'A senha deve ter no mínimo 6 caracteres.'
+  }
+  if (!/[a-zA-Z]/.test(senha)) {
+    return 'A senha deve conter pelo menos 1 letra.'
+  }
+  if (!/[0-9]/.test(senha)) {
+    return 'A senha deve conter pelo menos 1 número.'
+  }
+  return null
+}
+
+export const validarMotivo = (motivo: string): string | null => {
+  if (!motivo || motivo.trim().length < 3) {
+    return 'Informe o motivo (mínimo 3 caracteres).'
+  }
+  return null
+}

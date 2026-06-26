@@ -10,7 +10,7 @@ interface AdminSidebarProps {
 }
 
 const links = [
-  { to: '/admin', label: 'Estabelecimento', icon: Store },
+  { to: '/admin/configuracoes', label: 'Configurações', icon: Store },
   { to: '/admin/categorias', label: 'Categorias', icon: List },
   { to: '/admin/produtos', label: 'Produtos', icon: Package },
   { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },

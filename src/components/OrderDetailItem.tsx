@@ -3,16 +3,17 @@ import { formatarPreco } from '../utils/formatters'
 
 interface OrderDetailItemProps {
   item: ItemPedidoFirestore
+  imagemUrl?: string | null
 }
 
-export function OrderDetailItem({ item }: OrderDetailItemProps) {
+export function OrderDetailItem({ item, imagemUrl }: OrderDetailItemProps) {
   return (
     <div className="py-3 border-b border-[var(--color-border)] last:border-0">
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-lg overflow-hidden bg-[var(--color-placeholder-bg)] flex-shrink-0">
-          {item.imagemUrl ? (
+          {imagemUrl || item.imagemUrl ? (
             <img
-              src={item.imagemUrl}
+              src={imagemUrl || item.imagemUrl}
               alt={item.nome}
               className="w-full h-full object-cover"
               loading="lazy"

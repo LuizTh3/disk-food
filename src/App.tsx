@@ -8,8 +8,9 @@ import AdminPage from './pages/AdminPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPedidosPage from './pages/AdminPedidosPage'
 import { AdminMesasPage } from './pages/admin/AdminMesasPage'
+import { AdminMaintenancePage } from './pages/admin/AdminMaintenancePage'
+import { ConfiguracoesPage } from './pages/admin/ConfiguracoesPage'
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute'
-import EstabelecimentoForm from './components/admin/EstabelecimentoForm'
 import CategoriaList from './components/admin/CategoriaList'
 import ProdutoList from './components/admin/ProdutoList'
 import { OrderHistory } from './components/OrderHistory'
@@ -26,7 +27,8 @@ function App() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminProtectedRoute />}>
           <Route element={<AdminPage />}>
-            <Route index element={<EstabelecimentoForm />} />
+            <Route index element={<AdminMaintenancePage />} />
+            <Route path="configuracoes" element={<ConfiguracoesPage />} />
             <Route path="categorias" element={<CategoriaList />} />
             <Route path="produtos" element={<ProdutoList />} />
             <Route path="pedidos" element={<AdminPedidosPage />} />
