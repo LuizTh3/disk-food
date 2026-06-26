@@ -41,7 +41,7 @@ export const legacyStateMapping: Record<string, OrderDeliveryState> = {
 }
 
 export const orderStateLabels: Record<OrderDeliveryState, string> = {
-  frete_definido: 'Frete Definido',
+  frete_definido: 'Frete a definir',
   aguardando_confirmacao: 'Aguardando Confirmação',
   em_preparo: 'Em Preparo',
   em_entrega: 'Em Entrega',

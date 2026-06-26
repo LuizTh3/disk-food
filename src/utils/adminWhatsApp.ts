@@ -19,7 +19,8 @@ function formatarItensDetalhados(pedido: Pedido): string {
   return pedido.itens
     .map((item) => {
       const linhas: string[] = []
-      linhas.push(`${item.quantidade}x ${item.nome}${item.nomeVariacao ? ` (${item.nomeVariacao})` : ''} - R$ ${item.precoTotal.toFixed(2).replace('.', ',')}`)
+      const precoExibido = item.precoBase ?? item.precoUnitario
+      linhas.push(`${item.quantidade}x ${item.nome}${item.nomeVariacao ? ` (${item.nomeVariacao})` : ''} - R$ ${precoExibido.toFixed(2).replace('.', ',')}`)
       if (item.itensFilhos && item.itensFilhos.length > 0) {
         for (const filho of item.itensFilhos) {
           const valor = filho.precoCobrado > 0
@@ -112,9 +113,9 @@ export function gerarMensagemContato(pedido: Pedido, nomeCliente: string): strin
 
 export function gerarMensagemEntrega(_pedido: Pedido, nomeCliente: string): string {
   const linhas: string[] = [
-    `Oba, ${nomeCliente}! O seu pedido ja saiu para entrega! 🚗💨`,
+    `Oba, ${nomeCliente}! O seu pedido ja saiu para entrega!`,
     '',
-    'Fique atento ao seu celular e motoboy.',
+    'Fique atento ao seu celular, em breve o motoboy chegará.',
     '',
     'Obrigado pela preferência!!',
   ]

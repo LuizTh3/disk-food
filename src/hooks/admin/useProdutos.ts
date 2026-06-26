@@ -61,7 +61,17 @@ export const useProdutos = (filters?: { categoriaId?: string }) => {
     }
   }, [])
 
-  return { produtos, loading, error, create, update, remove }
+  const reordenar = useCallback(async (updates: { id: string; ordem: number }[]) => {
+    try {
+      await produtoService.atualizarOrdem(updates)
+      return true
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error('Erro ao reordenar produtos'))
+      return false
+    }
+  }, [])
+
+  return { produtos, loading, error, create, update, remove, reordenar }
 }
 
 export default useProdutos

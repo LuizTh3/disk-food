@@ -38,19 +38,22 @@ export function usePublicData(): MenuData | null {
             categorias: cats
               .filter((c) => ativos.some((p) => p.categoriaId === c.id))
               .sort((a, b) => a.ordem - b.ordem),
-            itens: ativos.map((p) => ({
-              id: p.id,
-              categoriaId: p.categoriaId,
-              nome: p.nome,
-              descricao: p.descricao,
-              preco: p.precoUnico || 0,
-              imagem: p.imagemUrl,
-              disponivel: p.ativo,
-              temVariacoes: p.temVariacoes,
-              tipo: p.tipo,
-              variacoes: p.variacoes,
-              subcategorias: p.subcategorias,
-            })),
+            itens: ativos
+              .map((p) => ({
+                id: p.id,
+                categoriaId: p.categoriaId,
+                nome: p.nome,
+                descricao: p.descricao,
+                preco: p.precoUnico || 0,
+                imagem: p.imagemUrl,
+                disponivel: p.ativo,
+                temVariacoes: p.temVariacoes,
+                tipo: p.tipo,
+                variacoes: p.variacoes,
+                subcategorias: p.subcategorias,
+                ordem: p.ordem ?? Number.MAX_SAFE_INTEGER,
+              }))
+              .sort((a, b) => a.ordem - b.ordem),
           }
 
           setData(menuData)

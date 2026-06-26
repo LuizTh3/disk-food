@@ -1,5 +1,22 @@
 import React, { useState } from 'react'
-import { Plus, Pencil, Trash2, Eye, EyeOff } from 'lucide-react'
+import { Plus, Pencil, Trash2, Eye, EyeOff, GripVertical } from 'lucide-react'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useProdutos } from '../../hooks/admin/useProdutos'
 import { useCategorias } from '../../hooks/admin/useCategorias'
 import { Produto } from '../../types'
@@ -9,47 +26,43 @@ import { LoadingState } from './LoadingState'
 import { ErrorState } from './ErrorState'
 import { formatarPreco, formatarFaixaPreco } from '../../utils/formatters'
 
-export const ProdutoList: React.FC = () => {
-  const { produtos, loading, error, create, update, remove } = useProdutos()
-  const { categorias } = useCategorias()
-  const [formOpen, setFormOpen] = useState(false)
-  const [produtoEditando, setProdutoEditando] = useState<Produto | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+interface SortableProdutoCardProps {
+  produto: Produto
+  onEdit: (produto: Produto) => void
+  onDelete: (id: string) => void
+}
 
-  const produtosPorCategoria = () => {
-    const map = new Map<string, Produto[]>()
-    const semCategoria: Produto[] = []
+function SortableProdutoCard({ produto, onEdit, onDelete }: SortableProdutoCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: produto.id })
 
-    produtos.forEach((p) => {
-      if (p.categoriaId && categorias.some((c) => c.id === p.categoriaId)) {
-        const lista = map.get(p.categoriaId) || []
-        lista.push(p)
-        map.set(p.categoriaId, lista)
-      } else {
-        semCategoria.push(p)
-      }
-    })
-
-    return { map, semCategoria }
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
   }
 
-  const handleSave = async (data: Omit<Produto, 'id' | 'createdAt' | 'updatedAt'>) => {
-    if (produtoEditando) {
-      await update(produtoEditando.id, data)
-    } else {
-      await create(data)
-    }
-    setFormOpen(false)
-    setProdutoEditando(null)
-  }
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-center gap-4 p-4 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-lg"
+    >
+      <button
+        {...attributes}
+        {...listeners}
+        className="p-1 text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] cursor-grab active:cursor-grabbing"
+        aria-label={`Reordenar ${produto.nome}`}
+      >
+        <GripVertical className="w-5 h-5" />
+      </button>
 
-  const handleDelete = async (id: string) => {
-    await remove(id)
-    setConfirmDelete(null)
-  }
-
-  const renderProdutoCard = (produto: Produto) => (
-    <div key={produto.id} className="flex items-center gap-4 p-4 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-lg">
       {produto.imagemUrl ? (
         <img
           src={produto.imagemUrl}
@@ -92,17 +105,14 @@ export const ProdutoList: React.FC = () => {
 
       <div className="flex items-center gap-2">
         <button
-          onClick={() => {
-            setProdutoEditando(produto)
-            setFormOpen(true)
-          }}
+          onClick={() => onEdit(produto)}
           className="p-2 text-[var(--admin-text-secondary)] hover:bg-[var(--admin-border)] rounded-lg"
           aria-label={`Editar ${produto.nome}`}
         >
           <Pencil className="w-4 h-4" />
         </button>
         <button
-          onClick={() => setConfirmDelete(produto.id)}
+          onClick={() => onDelete(produto.id)}
           className="p-2 text-red-400 hover:bg-red-900/30 rounded-lg"
           aria-label={`Excluir ${produto.nome}`}
         >
@@ -111,11 +121,126 @@ export const ProdutoList: React.FC = () => {
       </div>
     </div>
   )
+}
+
+export const ProdutoList: React.FC = () => {
+  const { produtos, loading, error, create, update, remove, reordenar } = useProdutos()
+  const { categorias } = useCategorias()
+  const [formOpen, setFormOpen] = useState(false)
+  const [produtoEditando, setProdutoEditando] = useState<Produto | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  const [itensPorCategoria, setItensPorCategoria] = useState<Map<string, Produto[]>>(new Map())
+
+  React.useEffect(() => {
+    const map = new Map<string, Produto[]>()
+    const semCategoria: Produto[] = []
+
+    produtos.forEach((p) => {
+      if (p.categoriaId && categorias.some((c) => c.id === p.categoriaId)) {
+        const lista = map.get(p.categoriaId) || []
+        lista.push(p)
+        map.set(p.categoriaId, lista)
+      } else {
+        semCategoria.push(p)
+      }
+    })
+
+    if (semCategoria.length > 0) {
+      map.set('__sem_categoria__', semCategoria)
+    }
+
+    // Ordenar cada lista por ordem
+    map.forEach((lista, key) => {
+      map.set(key, [...lista].sort((a, b) => a.ordem - b.ordem))
+    })
+
+    setItensPorCategoria(map)
+  }, [produtos, categorias])
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleSave = async (data: Omit<Produto, 'id' | 'createdAt' | 'updatedAt'>) => {
+    if (produtoEditando) {
+      await update(produtoEditando.id, data)
+    } else {
+      await create(data)
+    }
+    setFormOpen(false)
+    setProdutoEditando(null)
+  }
+
+  const handleDelete = async (id: string) => {
+    await remove(id)
+    setConfirmDelete(null)
+  }
+
+  const handleDragEnd = async (event: DragEndEvent, categoriaId: string) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+
+    const lista = itensPorCategoria.get(categoriaId) || []
+    const oldIndex = lista.findIndex((p) => p.id === active.id)
+    const newIndex = lista.findIndex((p) => p.id === over.id)
+
+    if (oldIndex === -1 || newIndex === -1) return
+
+    const novaLista = arrayMove(lista, oldIndex, newIndex)
+
+    const updates = novaLista.map((p, index) => ({
+      id: p.id,
+      ordem: index,
+    }))
+
+    // Atualizar estado local imediatamente para feedback visual
+    const novoMap = new Map(itensPorCategoria)
+    novoMap.set(categoriaId, novaLista)
+    setItensPorCategoria(novoMap)
+
+    // Persistir no Firestore
+    await reordenar(updates)
+  }
+
+  const handleEdit = (produto: Produto) => {
+    setProdutoEditando(produto)
+    setFormOpen(true)
+  }
+
+  const renderCategoriaSection = (catId: string, titulo: string) => {
+    const lista = itensPorCategoria.get(catId) || []
+    if (lista.length === 0) return null
+
+    return (
+      <div key={catId}>
+        <h3 className="text-lg font-semibold text-[var(--admin-text)] mb-3">{titulo}</h3>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={(event) => handleDragEnd(event, catId)}
+        >
+          <SortableContext items={lista.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+            <div className="space-y-3">
+              {lista.map((produto) => (
+                <SortableProdutoCard
+                  key={produto.id}
+                  produto={produto}
+                  onEdit={handleEdit}
+                  onDelete={setConfirmDelete}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      </div>
+    )
+  }
 
   if (loading) return <LoadingState />
   if (error) return <ErrorState mensagem="Erro ao carregar produtos." onRetry={() => window.location.reload()} />
-
-  const { map, semCategoria } = produtosPorCategoria()
 
   return (
     <div>
@@ -149,27 +274,8 @@ export const ProdutoList: React.FC = () => {
         />
       ) : (
         <div className="space-y-8">
-          {categorias.map((cat) => {
-            const lista = map.get(cat.id) || []
-            if (lista.length === 0) return null
-            return (
-              <div key={cat.id}>
-                <h3 className="text-lg font-semibold text-[var(--admin-text)] mb-3">{cat.nome}</h3>
-                <div className="space-y-3">
-                  {lista.map(renderProdutoCard)}
-                </div>
-              </div>
-            )
-          })}
-
-          {semCategoria.length > 0 && (
-            <div>
-              <h3 className="text-lg font-semibold text-[var(--admin-text-secondary)] mb-3">Sem categoria</h3>
-              <div className="space-y-3">
-                {semCategoria.map(renderProdutoCard)}
-              </div>
-            </div>
-          )}
+          {categorias.map((cat) => renderCategoriaSection(cat.id, cat.nome))}
+          {renderCategoriaSection('__sem_categoria__', 'Sem categoria')}
         </div>
       )}
 

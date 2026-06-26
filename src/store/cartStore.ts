@@ -104,13 +104,18 @@ export const useCartStore = create<CartState>()(
               const produtoId = extrairProdutoId(itemCarrinho.itemId)
               const item = menuItens.find((i) => i.id === produtoId)
               if (!item) return null
+              const precoUnitario = itemCarrinho.precoUnitario || 0
+              const valorItensFilhos = itemCarrinho.itensFilhos?.reduce(
+                (acc, f) => acc + f.precoCobrado * f.quantidade, 0
+              ) || 0
+              const precoBase = itemCarrinho.precoBase ?? (precoUnitario - valorItensFilhos)
               return {
                 itemId: itemCarrinho.itemId,
                 nome: item.nome,
-                precoUnitario: itemCarrinho.precoUnitario || 0,
-                precoBase: itemCarrinho.precoBase,
+                precoUnitario,
+                precoBase,
                 quantidade: itemCarrinho.quantidade,
-                precoTotal: (itemCarrinho.precoUnitario || 0) * itemCarrinho.quantidade,
+                precoTotal: precoUnitario * itemCarrinho.quantidade,
                 itensFilhos: itemCarrinho.itensFilhos,
               } as ItemPedido
             }

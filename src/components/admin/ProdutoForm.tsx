@@ -26,6 +26,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
   const [variacoes, setVariacoes] = useState<Variacao[]>([])
   const [imagemUrl, setImagemUrl] = useState('')
   const [ativo, setAtivo] = useState(true)
+  const [ordem, setOrdem] = useState('')
   const [erros, setErros] = useState<Record<string, string>>({})
 
   const {
@@ -54,6 +55,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
       setVariacoes(produto.variacoes || [])
       setImagemUrl(produto.imagemUrl || '')
       setAtivo(produto.ativo)
+      setOrdem(String(produto.ordem ?? 0))
       if (produto.subcategorias) {
         carregarSubcategorias(produto.subcategorias)
       }
@@ -66,6 +68,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
       setVariacoes([])
       setImagemUrl('')
       setAtivo(true)
+      setOrdem('')
       limparSubcategorias()
     }
     setErros({})
@@ -114,6 +117,8 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
       return
     }
 
+    const ordemNum = ordem ? Number(ordem) : 0
+
     const payload: Record<string, unknown> = {
       nome,
       categoriaId,
@@ -123,6 +128,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
       variacoes: tipo === 'variacoes' ? variacoes : [],
       subcategorias: tipo === 'dinamico' ? subcategorias : [],
       ativo,
+      ordem: ordemNum,
     }
 
     if (descricao) {
@@ -177,6 +183,22 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             ))}
           </select>
           {erros.categoriaId && <p id="erro-prod-cat" className="mt-1 text-sm text-red-400" role="alert">{erros.categoriaId}</p>}
+        </div>
+
+        <div>
+          <label htmlFor="prod-ordem" className="block text-sm font-medium text-[var(--admin-text-secondary)] mb-1">
+            Ordem
+          </label>
+          <input
+            id="prod-ordem"
+            type="number"
+            min="0"
+            value={ordem}
+            onChange={(e) => setOrdem(e.target.value)}
+            placeholder="0"
+            className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
+          />
+          <p className="mt-1 text-xs text-[var(--admin-text-secondary)]">Número da ordem de exibição. Menor valor aparece primeiro.</p>
         </div>
 
         <div>

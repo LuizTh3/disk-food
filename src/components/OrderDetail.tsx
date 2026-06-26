@@ -55,6 +55,7 @@ export function OrderDetail() {
       quantidade: item.quantidade,
       nomeVariacao: item.nomeVariacao,
       precoUnitario: item.precoUnitario,
+      ...(item.precoBase != null ? { precoBase: item.precoBase } : {}),
       ...(item.itensFilhos && item.itensFilhos.length > 0
         ? {
             grupoId: `repetir_${item.produtoId}_${Date.now()}`,

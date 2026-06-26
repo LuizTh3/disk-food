@@ -31,6 +31,7 @@ export interface ItemCardapio {
   tipo?: TipoProduto
   variacoes?: Variacao[]
   subcategorias?: Subcategoria[]
+  ordem: number
 }
 
 export interface SelecaoDinamicaCarrinho {
@@ -149,6 +150,7 @@ export interface Produto {
   subcategorias?: Subcategoria[]
   imagemUrl?: string
   ativo: boolean
+  ordem: number
   createdAt: Date
   updatedAt: Date
 }

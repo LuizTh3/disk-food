@@ -38,6 +38,7 @@ export const produtosMock: Produto[] = [
       },
     ],
     ativo: true,
+    ordem: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
   },
@@ -79,6 +80,7 @@ export const produtosMock: Produto[] = [
       },
     ],
     ativo: true,
+    ordem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
   },
@@ -96,4 +98,5 @@ export const mockCardapioItens: ItemCardapio[] = produtosMock.map((p) => ({
   tipo: p.tipo,
   variacoes: p.variacoes,
   subcategorias: p.subcategorias,
+  ordem: p.ordem,
 }))

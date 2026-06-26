@@ -24,7 +24,7 @@ interface AdminPedidoModalProps {
 
 const statusLabels: Record<string, string> = {
   aguardando: 'Aguardando',
-  frete_definido: 'Frete Definido',
+  frete_definido: 'Frete a definir',
   aguardando_confirmacao: 'Aguardando Confirmação',
   em_preparo: 'Em preparo',
   saiu_para_entrega: 'Saiu para entrega',
