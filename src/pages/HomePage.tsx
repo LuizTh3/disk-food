@@ -14,6 +14,7 @@ import { PaymentSelector } from '../components/PaymentSelector'
 import { CustomerInfo } from '../components/CustomerInfo'
 import { LoginModal } from '../components/LoginModal'
 import { OrderConfirmationModal } from '../components/OrderConfirmationModal'
+import { SplashScreen } from '../components/SplashScreen'
 import { usePublicData } from '../hooks/usePublicData'
 import { useScrollSpy } from '../hooks/useScrollSpy'
 import { useOrderForm } from '../hooks/useOrderForm'
@@ -250,8 +251,10 @@ export default function HomePage() {
   })()
 
   return (
-    <Layout>
-      <Header estabelecimento={estabelecimento} onOpenLogin={() => setIsLoginModalOpen(true)} />
+    <>
+      <SplashScreen />
+      <Layout>
+        <Header estabelecimento={estabelecimento} onOpenLogin={() => setIsLoginModalOpen(true)} />
 
       {/* Barra de categorias sticky */}
       <div className="sticky top-0 z-30 bg-[var(--color-background)]/95 backdrop-blur-sm border-b border-[var(--color-border)]">
@@ -401,5 +404,6 @@ export default function HomePage() {
         onClose={() => setIsConfirmationOpen(false)}
       />
     </Layout>
+    </>
   )
 }
