@@ -12,9 +12,9 @@ export function ThemeToggle() {
       className="p-2 rounded-lg hover:bg-[var(--admin-border)] transition-colors text-[var(--admin-text-secondary)]"
     >
       {theme === 'light' ? (
-        <Moon className="w-5 h-5" />
+        <Moon className="w-5 h-5 text-blue-500" />
       ) : (
-        <Sun className="w-5 h-5" />
+        <Sun className="w-5 h-5 text-yellow-500" />
       )}
     </button>
   )

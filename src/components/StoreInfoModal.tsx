@@ -72,7 +72,7 @@ export function StoreInfoModal({ isOpen, onClose, estabelecimento }: StoreInfoMo
                     Contato
                   </h3>
                   <p className="text-[var(--color-text-secondary)] text-sm">
-                    (11) 99999-9999
+                    {estabelecimento.whatsapp}
                   </p>
                 </div>
               </div>

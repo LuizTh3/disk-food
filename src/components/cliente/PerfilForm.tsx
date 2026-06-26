@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useUserStore } from '../../store/userStore'
 import { validarNome, validarContato } from '../../utils/validators'
+import { aplicarMascaraTelefone, extrairDigitosTelefone, formatarCelularE164 } from '../../utils/formatters'
 
 export function PerfilForm() {
   const { usuario, atualizarPerfil } = useUserStore()
@@ -14,7 +15,8 @@ export function PerfilForm() {
   useEffect(() => {
     if (usuario) {
       setNome(usuario.nome || '')
-      setTelefone(usuario.telefone || '')
+      const digitos = extrairDigitosTelefone((usuario.telefone || '').replace(/^\+55/, ''))
+      setTelefone(aplicarMascaraTelefone(digitos))
       setEndereco(usuario.endereco?.logradouro ?? '')
       setReferencia(usuario.endereco?.referencia ?? '')
     }
@@ -34,9 +36,11 @@ export function PerfilForm() {
     setErros(novosErros)
     if (Object.keys(novosErros).length > 0) return
 
+    const telefoneE164 = formatarCelularE164(telefone)
+
     atualizarPerfil({
       nome,
-      telefone,
+      telefone: telefoneE164,
       endereco: endereco ? { logradouro: endereco, numero: '', bairro: '', cidade: '', referencia: referencia || undefined } : undefined,
     })
 
@@ -72,7 +76,12 @@ export function PerfilForm() {
           id="contato"
           type="tel"
           value={telefone}
-          onChange={(e) => setTelefone(e.target.value)}
+          onChange={(e) => {
+            const digitos = extrairDigitosTelefone(e.target.value)
+            setTelefone(aplicarMascaraTelefone(digitos))
+          }}
+          placeholder="68 99999-9999"
+          maxLength={13}
           aria-required="true"
           aria-describedby={erros.contato ? 'erro-contato' : undefined}
           className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"

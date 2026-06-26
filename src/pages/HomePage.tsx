@@ -138,22 +138,21 @@ export default function HomePage() {
       const { pedidoService } = await import('../services/pedidoService')
       const { usuarioService } = await import('../services/usuarioService')
 
-      // Se não estiver logado, criar perfil a partir dos dados do formulário
-      if (!usuario) {
-        const digitosContato = formData.contato.replace(/\D/g, '')
-        const telefoneE164 = `+55${digitosContato}`
-        const uidLocal = await gerarUidDoTelefone(telefoneE164)
+      // Sempre usar os dados do carrinho para criar/atualizar o perfil,
+      // garantindo que pedidos com nome/telefone diferentes criem novas contas.
+      const digitosContato = formData.contato.replace(/\D/g, '')
+      const telefoneE164 = `+55${digitosContato}`
+      const uidLocal = await gerarUidDoTelefone(telefoneE164)
 
-        await usuarioService.criarOuAtualizarPerfil(uidLocal, {
-          nome: formData.nome.trim(),
-          telefone: telefoneE164,
-        })
+      await usuarioService.criarOuAtualizarPerfil(uidLocal, {
+        nome: formData.nome.trim(),
+        telefone: telefoneE164,
+      })
 
-        const perfil = await usuarioService.buscarPerfil(uidLocal)
-        if (perfil) {
-          useUserStore.getState().login(perfil)
-          usuario = perfil
-        }
+      const perfil = await usuarioService.buscarPerfil(uidLocal)
+      if (perfil) {
+        useUserStore.getState().login(perfil)
+        usuario = perfil
       }
 
       if (usuario) {
@@ -164,6 +163,7 @@ export default function HomePage() {
             nome: item.nome,
             ...(item.nomeVariacao != null ? { nomeVariacao: item.nomeVariacao } : {}),
             precoUnitario: item.precoUnitario,
+            ...(item.precoBase != null ? { precoBase: item.precoBase } : {}),
             quantidade: item.quantidade,
             precoTotal: item.precoTotal,
             ...(item.itensFilhos

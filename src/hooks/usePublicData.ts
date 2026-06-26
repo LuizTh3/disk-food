@@ -31,6 +31,7 @@ export function usePublicData(): MenuData | null {
               nome: est?.nome || 'Estabelecimento',
               subtitulo: est?.subcategorias?.join(', ') || '',
               imagemPerfil: est?.imagemUrl || '',
+              whatsapp: est?.whatsapp || '',
               horarioFuncionamento: est?.horarioFuncionamento || '',
               informacoes: est?.enderecoRetirada || '',
             },

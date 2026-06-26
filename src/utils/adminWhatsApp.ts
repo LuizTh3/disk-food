@@ -23,9 +23,9 @@ function formatarItensDetalhados(pedido: Pedido): string {
       if (item.itensFilhos && item.itensFilhos.length > 0) {
         for (const filho of item.itensFilhos) {
           const valor = filho.precoCobrado > 0
-            ? `R$ ${filho.precoCobrado.toFixed(2).replace('.', ',')}`
-            : 'Grátis'
-          linhas.push(`  ${filho.subcategoriaTitulo}: ${filho.itemNome} - ${valor}`)
+            ? `R$ ${(filho.precoCobrado * filho.quantidade).toFixed(2).replace('.', ',')}`
+            : ''
+          linhas.push(`  ${filho.quantidade}x ${filho.subcategoriaTitulo}: ${filho.itemNome}${valor ? ` - ${valor}` : ''}`)
         }
       }
       return linhas.join('\n')

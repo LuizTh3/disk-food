@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Pedido } from '../../types'
 import { usuarioService } from '../../services/usuarioService'
+import { NoWhatsAppModal } from '../orders/NoWhatsAppModal'
 
 interface AdminPedidoCardProps {
   pedido: Pedido
@@ -27,6 +28,8 @@ const statusColors: Record<string, string> = {
 
 export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
   const [nomeCliente, setNomeCliente] = useState<string>('')
+  const [contato, setContato] = useState<string>('')
+  const [mostrarNoWhatsApp, setMostrarNoWhatsApp] = useState(false)
 
   useEffect(() => {
     if (pedido.nomeCliente) {
@@ -36,7 +39,24 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
         if (perfil) setNomeCliente(perfil.nome)
       })
     }
-  }, [pedido.usuarioId, pedido.nomeCliente])
+
+    if (pedido.contato) {
+      setContato(pedido.contato)
+    } else {
+      usuarioService.buscarPerfil(pedido.usuarioId).then((perfil) => {
+        if (perfil) setContato(perfil.telefone)
+      })
+    }
+  }, [pedido.usuarioId, pedido.nomeCliente, pedido.contato])
+
+  const handleContatarCliente = () => {
+    const digitos = contato.replace(/\D/g, '')
+    if (digitos.length >= 11) {
+      window.open(`https://wa.me/${digitos}`, '_blank')
+    } else {
+      setMostrarNoWhatsApp(true)
+    }
+  }
 
   const resumoItens = pedido.itens
     .map((item) => `${item.quantidade}x ${item.nome}`)
@@ -84,13 +104,28 @@ export function AdminPedidoCard({ pedido, onExpandir }: AdminPedidoCardProps) {
         </p>
       </div>
 
-      <button
-        onClick={onExpandir}
-        aria-label="Expandir detalhes do pedido"
-        className="w-full py-2 px-4 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
-      >
-        Expandir
-      </button>
+      <div className="flex gap-2">
+        <button
+          onClick={handleContatarCliente}
+          className="flex-4 px-1 rounded-lg text-sm font-medium text-green-700 hover:bg-green-200 transition-colors"
+        >
+          Contatar Cliente
+        </button>
+        <button
+          onClick={onExpandir}
+          aria-label="Expandir detalhes do pedido"
+          className="flex-1 py-2 px-4 rounded-lg text-sm font-medium text-[var(--admin-primary)] bg-[var(--admin-primary)]/10 hover:bg-[var(--admin-primary)]/20 transition-colors"
+        >
+          Expandir
+        </button>
+      </div>
+
+      <NoWhatsAppModal
+        aberto={mostrarNoWhatsApp}
+        nomeCliente={nomeCliente}
+        telefone={contato}
+        onFechar={() => setMostrarNoWhatsApp(false)}
+      />
     </div>
   )
 }

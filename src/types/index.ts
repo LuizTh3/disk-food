@@ -8,6 +8,7 @@ export interface Estabelecimento {
   nome: string
   subtitulo: string
   imagemPerfil: string
+  whatsapp: string
   horarioFuncionamento: string
   informacoes?: string
 }
@@ -49,6 +50,7 @@ export interface ItemCarrinho {
   quantidade: number
   nomeVariacao?: string
   precoUnitario?: number
+  precoBase?: number
   grupoId?: string
   ehPaiDinamico?: boolean
   itensFilhos?: SelecaoDinamicaCarrinho[]
@@ -73,6 +75,7 @@ export interface ItemPedido {
   nome: string
   nomeVariacao?: string
   precoUnitario: number
+  precoBase?: number
   quantidade: number
   precoTotal: number
   itensFilhos?: SelecaoDinamicaCarrinho[]
@@ -223,6 +226,7 @@ export interface ItemPedidoFirestore {
   nomeVariacao?: string
   imagemUrl?: string
   precoUnitario: number
+  precoBase?: number
   quantidade: number
   precoTotal: number
   itensFilhos?: {

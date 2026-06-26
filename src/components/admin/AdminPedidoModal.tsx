@@ -229,6 +229,11 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                   Cliente: {nomeCliente}
                 </p>
               )}
+              {contato && (
+                <p className="text-sm font-medium text-[var(--admin-text)]">
+                  Contato: {contato}
+                </p>
+              )}
               <p className="text-sm text-[var(--admin-text-secondary)]">
                 {new Date(pedido.createdAt).toLocaleString('pt-BR')}
               </p>
@@ -262,7 +267,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                         {item.quantidade}x {item.nome}{item.nomeVariacao ? ` - ${item.nomeVariacao}` : ''}
                       </span>
                       <span className="text-[var(--admin-text-secondary)]">
-                        R$ {item.precoTotal.toFixed(2).replace('.', ',')}
+                        R$ {(item.precoBase ?? item.precoUnitario).toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                     {item.itensFilhos && item.itensFilhos.length > 0 && (
@@ -270,12 +275,12 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                         {item.itensFilhos.map((filho, fIdx) => (
                           <div key={fIdx} className="flex justify-between text-xs text-[var(--admin-text-secondary)]">
                             <span>
-                              {filho.subcategoriaTitulo}: {filho.itemNome} x{filho.quantidade}
+                              {filho.quantidade}x {filho.subcategoriaTitulo}: {filho.itemNome}
                             </span>
                             <span>
                               {filho.precoCobrado > 0
-                                ? `R$ ${filho.precoCobrado.toFixed(2).replace('.', ',')}`
-                                : 'Grátis'}
+                                ? `R$ ${(filho.precoCobrado * filho.quantidade).toFixed(2).replace('.', ',')}`
+                                : ''}
                             </span>
                           </div>
                         ))}

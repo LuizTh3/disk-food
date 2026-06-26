@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Store, List, Package, ClipboardList, X, LogOut, Table2 } from 'lucide-react'
+import {List, Package, ClipboardList, X, LogOut, Table2, Cog } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { adminAuthService } from '../../services/adminAuthService'
 
@@ -10,11 +10,11 @@ interface AdminSidebarProps {
 }
 
 const links = [
-  { to: '/admin/configuracoes', label: 'Configurações', icon: Store },
   { to: '/admin/categorias', label: 'Categorias', icon: List },
   { to: '/admin/produtos', label: 'Produtos', icon: Package },
   { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },
   { to: '/admin/mesas', label: 'Mesas', icon: Table2 },
+  { to: '/admin/configuracoes', label: 'Configurações', icon: Cog },
 ]
 
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, onClose }) => {
@@ -57,8 +57,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, onClose 
         aria-label="Sair"
         title="Sair"
       >
-        <LogOut className="w-5 h-5" />
-        <span className="text-sm font-medium">Sair</span>
+        <LogOut className="w-5 h-5 text-red-500" />
+        <span className="text-sm text-red-500 font-medium">Sair</span>
       </button>
     </div>
   )
