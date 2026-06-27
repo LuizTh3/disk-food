@@ -195,6 +195,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
             min="0"
             value={ordem}
             onChange={(e) => setOrdem(e.target.value)}
+            onWheel={(e) => e.currentTarget.blur()}
             placeholder="0"
             className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
           />
@@ -251,6 +252,7 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
               min="0"
               value={precoUnico}
               onChange={(e) => setPrecoUnico(e.target.value)}
+              onWheel={(e) => e.currentTarget.blur()}
               className="w-full px-4 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] focus:ring-2 focus:ring-[var(--admin-primary)]"
               aria-required={tipo === 'simples' ? 'true' : 'false'}
               aria-describedby={erros.precoUnico ? 'erro-prod-preco' : undefined}

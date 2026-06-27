@@ -85,6 +85,7 @@ export const SubcategoriaItemForm: React.FC<SubcategoriaItemFormProps> = ({
                 min="0"
                 value={item.valor}
                 onChange={(e) => onAtualizar(item.id, { valor: Math.max(0, Number(e.target.value)) })}
+                onWheel={(e) => e.currentTarget.blur()}
                 className="w-20 px-3 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-bg)] text-[var(--admin-text)] text-sm focus:ring-2 focus:ring-[var(--admin-primary)]"
                 aria-label="Valor do item (0 = grátis)"
               />

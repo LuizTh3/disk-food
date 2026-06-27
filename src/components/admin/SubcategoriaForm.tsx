@@ -141,6 +141,7 @@ export const SubcategoriaForm: React.FC<SubcategoriaFormProps> = ({
                   min="0"
                   value={sub.limite}
                   onChange={(e) => onAtualizar(sub.id, { limite: Math.max(0, Number(e.target.value)) })}
+                  onWheel={(e) => e.currentTarget.blur()}
                   className="w-full px-3 py-2 border border-[var(--admin-border)] rounded-lg bg-[var(--admin-surface)] text-[var(--admin-text)] text-sm focus:ring-2 focus:ring-[var(--admin-primary)]"
                   aria-required="true"
                   aria-describedby={`sub-limite-desc-${sub.id}`}

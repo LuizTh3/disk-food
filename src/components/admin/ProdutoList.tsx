@@ -206,7 +206,7 @@ export const ProdutoList: React.FC = () => {
   }
 
   const handleEdit = (produto: Produto) => {
-    setProdutoEditando(produto)
+    setProdutoEditando(structuredClone(produto))
     setFormOpen(true)
   }
 
