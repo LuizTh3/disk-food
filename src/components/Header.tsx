@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Menu, Clock, Sun, Moon } from 'lucide-react'
+import { Menu, Clock, Sun, Moon, CheckCircle, XCircle } from 'lucide-react'
 import { Estabelecimento } from '../types'
 import { StoreInfoModal } from './StoreInfoModal'
 import { Sidebar } from './Sidebar'
@@ -75,6 +75,17 @@ export function Header({ estabelecimento, onOpenLogin }: HeaderProps) {
             <Clock className="w-4 h-4" />
             <span>{estabelecimento.horarioFuncionamento}</span>
           </button>
+          {/* Status Aberto/Fechado */}
+          <div className={`flex items-center gap-1.5 mb-2 ${estabelecimento.aberto ? 'text-green-500' : 'text-red-500'}`}>
+            {estabelecimento.aberto ? (
+              <CheckCircle className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <XCircle className="w-4 h-4" aria-hidden="true" />
+            )}
+            <span className="text-sm font-semibold">
+              {estabelecimento.aberto ? 'Aberto' : 'Fechado'}
+            </span>
+          </div>
         </div>
       </header>
 

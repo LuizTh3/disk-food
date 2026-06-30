@@ -40,6 +40,8 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
     atualizarItem,
     moverItem,
     moverSubcategoria,
+    alternarAtivoSubcategoria,
+    alternarAtivoItem,
     carregar: carregarSubcategorias,
     validar: validarSubcategoriasHook,
     limpar: limparSubcategorias,
@@ -342,6 +344,8 @@ export const ProdutoForm: React.FC<ProdutoFormProps> = ({ produto, onSave, onCan
               onAtualizarItem={atualizarItem}
               onMoverItem={moverItem}
               onMover={moverSubcategoria}
+              onAlternarAtivoSubcategoria={alternarAtivoSubcategoria}
+              onAlternarAtivoItem={alternarAtivoItem}
             />
           </div>
         )}

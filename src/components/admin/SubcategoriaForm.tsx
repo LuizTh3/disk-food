@@ -1,5 +1,5 @@
 import React from 'react'
-import { Plus, Trash2, ChevronUp, ChevronDown } from 'lucide-react'
+import { Plus, Trash2, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react'
 import { Subcategoria } from '../../types'
 import { SubcategoriaItemForm } from './SubcategoriaItemForm'
 
@@ -13,6 +13,8 @@ interface SubcategoriaFormProps {
   onAtualizarItem: (subcategoriaId: string, itemId: string, campos: { nome?: string; valor?: number }) => void
   onMoverItem: (subcategoriaId: string, itemId: string, direcao: 'cima' | 'baixo') => void
   onMover: (id: string, direcao: 'cima' | 'baixo') => void
+  onAlternarAtivoSubcategoria?: (id: string) => void
+  onAlternarAtivoItem?: (subcategoriaId: string, itemId: string) => void
 }
 
 export const SubcategoriaForm: React.FC<SubcategoriaFormProps> = ({
@@ -25,6 +27,8 @@ export const SubcategoriaForm: React.FC<SubcategoriaFormProps> = ({
   onAtualizarItem,
   onMoverItem,
   onMover,
+  onAlternarAtivoSubcategoria,
+  onAlternarAtivoItem,
 }) => {
   return (
     <div className="space-y-4">
@@ -59,6 +63,15 @@ export const SubcategoriaForm: React.FC<SubcategoriaFormProps> = ({
                 Subcategoria {idx + 1}
               </span>
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onAlternarAtivoSubcategoria?.(sub.id)}
+                  className={`p-1 rounded ${(sub.ativo ?? true) ? 'text-green-400 hover:bg-green-900/30' : 'text-red-400 hover:bg-red-900/30'}`}
+                  aria-label={(sub.ativo ?? true) ? 'Inativar subcategoria' : 'Ativar subcategoria'}
+                  title={(sub.ativo ?? true) ? 'Inativar' : 'Ativar'}
+                >
+                  {(sub.ativo ?? true) ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                </button>
                 <button
                   type="button"
                   onClick={() => onMover(sub.id, 'cima')}
@@ -159,6 +172,7 @@ export const SubcategoriaForm: React.FC<SubcategoriaFormProps> = ({
               onRemover={(itemId) => onRemoverItem(sub.id, itemId)}
               onAtualizar={(itemId, campos) => onAtualizarItem(sub.id, itemId, campos)}
               onMover={(itemId, direcao) => onMoverItem(sub.id, itemId, direcao)}
+              onAlternarAtivo={(itemId) => onAlternarAtivoItem?.(sub.id, itemId)}
             />
           </div>
         ))}

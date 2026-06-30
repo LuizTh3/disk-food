@@ -11,6 +11,7 @@ export interface Estabelecimento {
   whatsapp: string
   horarioFuncionamento: string
   informacoes?: string
+  aberto?: boolean
 }
 
 export interface Categoria {
@@ -112,6 +113,8 @@ export interface EstabelecimentoAdmin {
   enderecoRetirada: string
   whatsapp: string
   imagemUrl?: string
+  aberto: boolean
+  somAtivo: boolean
 }
 
 export interface Categoria {
@@ -127,6 +130,7 @@ export interface SubcategoriaItem {
   nome: string
   valor: number
   ordem: number
+  ativo?: boolean
 }
 
 export interface Subcategoria {
@@ -136,6 +140,7 @@ export interface Subcategoria {
   limite: number
   itens: SubcategoriaItem[]
   ordem: number
+  ativo?: boolean
 }
 
 export interface Produto {

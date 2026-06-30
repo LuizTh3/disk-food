@@ -17,7 +17,12 @@ export function DynamicProductModal({
   onAdicionar,
 }: DynamicProductModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
-  const subcategorias = item.subcategorias || []
+  const subcategorias = (item.subcategorias || [])
+    .filter((s) => s.ativo !== false)
+    .map((s) => ({
+      ...s,
+      itens: s.itens.filter((i) => i.ativo !== false),
+    }))
 
   const {
     selecoes,

@@ -34,6 +34,7 @@ export function usePublicData(): MenuData | null {
               whatsapp: est?.whatsapp || '',
               horarioFuncionamento: est?.horarioFuncionamento || '',
               informacoes: est?.enderecoRetirada || '',
+              aberto: est?.aberto ?? true,
             },
             categorias: cats
               .filter((c) => ativos.some((p) => p.categoriaId === c.id))
@@ -50,7 +51,12 @@ export function usePublicData(): MenuData | null {
                 temVariacoes: p.temVariacoes,
                 tipo: p.tipo,
                 variacoes: p.variacoes,
-                subcategorias: p.subcategorias,
+                subcategorias: p.subcategorias
+                  ?.filter((s) => s.ativo !== false)
+                  .map((s) => ({
+                    ...s,
+                    itens: s.itens.filter((i) => i.ativo !== false),
+                  })),
                 ordem: p.ordem ?? Number.MAX_SAFE_INTEGER,
               }))
               .sort((a, b) => a.ordem - b.ordem),

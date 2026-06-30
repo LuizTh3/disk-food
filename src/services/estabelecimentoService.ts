@@ -15,21 +15,48 @@ import { EstabelecimentoAdmin } from '../types'
 const DOC_ID = 'config'
 const COLECAO = 'estabelecimento'
 
+let ultimoCache: EstabelecimentoAdmin | null = null
+
 export const estabelecimentoService = {
+  getCurrent(): EstabelecimentoAdmin | null {
+    return ultimoCache
+  },
+
   async get(): Promise<EstabelecimentoAdmin | null> {
     const ref = doc(db, COLECAO, DOC_ID)
     const snap = await getDoc(ref)
-    if (!snap.exists()) return null
-    return { id: snap.id, ...snap.data() } as EstabelecimentoAdmin
+    if (!snap.exists()) {
+      ultimoCache = null
+      return null
+    }
+    const data = snap.data() as EstabelecimentoAdmin
+    ultimoCache = {
+      ...data,
+      id: snap.id,
+      aberto: data.aberto ?? true,
+      somAtivo: data.somAtivo ?? false,
+    }
+    return ultimoCache
   },
 
-  async update(data: Omit<EstabelecimentoAdmin, 'id'>): Promise<void> {
+  async update(data: Partial<EstabelecimentoAdmin>): Promise<void> {
     const ref = doc(db, COLECAO, DOC_ID)
     const snap = await getDoc(ref)
     if (snap.exists()) {
       await updateDoc(ref, { ...data })
     } else {
-      await setDoc(ref, { ...data })
+      const defaults: EstabelecimentoAdmin = {
+        id: DOC_ID,
+        nome: '',
+        subcategorias: [],
+        horarioFuncionamento: '',
+        enderecoRetirada: '',
+        whatsapp: '',
+        aberto: true,
+        somAtivo: false,
+        ...data,
+      }
+      await setDoc(ref, defaults)
     }
   },
 
@@ -42,9 +69,17 @@ export const estabelecimentoService = {
       ref,
       (snap) => {
         if (!snap.exists()) {
+          ultimoCache = null
           callback(null)
         } else {
-          callback({ id: snap.id, ...snap.data() } as EstabelecimentoAdmin)
+          const data = snap.data() as EstabelecimentoAdmin
+          ultimoCache = {
+            ...data,
+            id: snap.id,
+            aberto: data.aberto ?? true,
+            somAtivo: data.somAtivo ?? false,
+          }
+          callback(ultimoCache)
         }
       },
       (err) => {

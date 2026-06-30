@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { XCircle } from 'lucide-react'
 import { Header } from '../components/Header'
 import { CategoryTags } from '../components/CategoryTags'
 import { CategorySection } from '../components/CategorySection'
@@ -92,6 +93,12 @@ export default function HomePage() {
     }
   }, [isModalOpen])
 
+  useEffect(() => {
+    if (data) {
+      useCartStore.getState().limparIndisponiveis(data.itens)
+    }
+  }, [data])
+
   if (!data) {
     return (
       <Layout>
@@ -131,6 +138,9 @@ export default function HomePage() {
   }
 
   const handleEnviarPedido = async () => {
+    if (!estabelecimento.aberto) {
+      return
+    }
     const resultado = validateAll(subtotal)
     if (resultado.isValid && itensPedido.length > 0) {
       // Salvar pedido no histórico e criar/atualizar perfil do usuário
@@ -229,6 +239,7 @@ export default function HomePage() {
 
   // Verificar se todos os campos obrigatórios estão preenchidos para habilitar o botão
   const podeEnviar = (() => {
+    if (!estabelecimento.aberto) return false
     if (itensPedido.length === 0) return false
     if (!formData.tipoPedido) return false
     if (formData.nome.trim().length < 3) return false
@@ -286,11 +297,23 @@ export default function HomePage() {
       {/* Carrinho flutuante */}
       <FloatingCart
         quantidadeTotal={quantidadeTotal}
-        onClick={() => setIsModalOpen(true)}
+        onClick={() => {
+          if (!estabelecimento.aberto) {
+            alert('O estabelecimento está fechado no momento. Pedidos não podem ser realizados.')
+            return
+          }
+          setIsModalOpen(true)
+        }}
       />
 
       {/* Modal de finalização */}
       <OrderModal isOpen={isModalOpen} onClose={handleCloseModal}>
+        {!estabelecimento.aberto && (
+          <div className="mb-4 p-3 bg-red-900/30 text-red-400 rounded-lg flex items-center gap-2" role="alert">
+            <XCircle className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">Estabelecimento fechado. Pedidos não podem ser realizados.</span>
+          </div>
+        )}
         {/* Itens do pedido */}
         <OrderItems
           items={itensPedido}

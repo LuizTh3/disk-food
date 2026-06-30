@@ -19,6 +19,7 @@ interface CartState {
   adicionarItens: (novosItens: ItemCarrinho[]) => void
   adicionarProdutoDinamico: (produtoId: string, nome: string, precoBase: number, selecoes: SelecaoDinamicaCarrinho[], precoTotal: number) => void
   removerGrupo: (grupoId: string) => void
+  limparIndisponiveis: (menuItens: ItemCardapio[]) => void
 }
 
 function extrairProdutoId(itemId: string): string {
@@ -189,6 +190,51 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           itens: state.itens.filter((i) => i.grupoId !== grupoId),
         }))
+      },
+
+      limparIndisponiveis: (menuItens: ItemCardapio[]) => {
+        set((state) => {
+          const removidos: ItemCarrinho[] = []
+
+          const novosItens = state.itens.filter((itemCarrinho) => {
+            if (itemCarrinho.ehPaiDinamico) {
+              const produtoId = extrairProdutoId(itemCarrinho.itemId)
+              const itemMenu = menuItens.find((i) => i.id === produtoId)
+              if (!itemMenu || !itemMenu.disponivel) {
+                removidos.push(itemCarrinho)
+                return false
+              }
+              if (itemCarrinho.itensFilhos) {
+                const temInativo = itemCarrinho.itensFilhos.some((filho) => {
+                  const subAtivo = itemMenu.subcategorias?.some(
+                    (s) => s.itens.some((i) => i.id === filho.itemId && !(i.ativo ?? true))
+                  )
+                  return subAtivo
+                })
+                if (temInativo) {
+                  removidos.push(itemCarrinho)
+                  return false
+                }
+              }
+              return true
+            }
+
+            if (itemCarrinho.precoUnitario !== undefined) return true
+
+            const produtoId = extrairProdutoId(itemCarrinho.itemId)
+            const itemMenu = menuItens.find((i) => i.id === produtoId)
+            if (!itemMenu || !itemMenu.disponivel) {
+              removidos.push(itemCarrinho)
+              return false
+            }
+            return true
+          })
+
+          if (removidos.length > 0) {
+            console.warn('[Carrinho] Itens removidos por indisponibilidade:', removidos.map((r) => r.itemId))
+          }
+          return { itens: novosItens }
+        })
       },
     }),
     {

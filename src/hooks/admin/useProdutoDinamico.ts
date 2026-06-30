@@ -116,6 +116,44 @@ export function useProdutoDinamico() {
     []
   )
 
+  const alternarAtivoSubcategoria = useCallback((id: string) => {
+    setSubcategorias((prev) =>
+      prev.map((s) => {
+        if (s.id !== id) return s
+        const novoAtivo = !(s.ativo ?? true)
+        if (!novoAtivo) {
+          return {
+            ...s,
+            ativo: false,
+            itens: s.itens.map((i) => ({ ...i, ativo: false })),
+          }
+        }
+        return {
+          ...s,
+          ativo: true,
+          itens: s.itens.map((i) => ({ ...i, ativo: true })),
+        }
+      })
+    )
+    setErro(null)
+  }, [])
+
+  const alternarAtivoItem = useCallback((subcategoriaId: string, itemId: string) => {
+    setSubcategorias((prev) =>
+      prev.map((s) =>
+        s.id === subcategoriaId
+          ? {
+              ...s,
+              itens: s.itens.map((i) =>
+                i.id === itemId ? { ...i, ativo: !(i.ativo ?? true) } : i
+              ),
+            }
+          : s
+      )
+    )
+    setErro(null)
+  }, [])
+
   const moverSubcategoria = useCallback(
     (id: string, direcao: 'cima' | 'baixo') => {
       setSubcategorias((prev) => {
@@ -164,6 +202,8 @@ export function useProdutoDinamico() {
     atualizarItem,
     moverItem,
     moverSubcategoria,
+    alternarAtivoSubcategoria,
+    alternarAtivoItem,
     carregar,
     validar,
     limpar,
