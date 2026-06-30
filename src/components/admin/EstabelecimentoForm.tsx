@@ -54,9 +54,7 @@ export const EstabelecimentoForm: React.FC = () => {
       whatsapp,
     }
 
-    if (imagemUrl) {
-      payload.imagemUrl = imagemUrl
-    }
+    payload.imagemUrl = imagemUrl
 
     const sucesso = await save(payload as Omit<EstabelecimentoAdmin, 'id'>)
 

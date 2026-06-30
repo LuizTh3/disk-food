@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Upload, X } from 'lucide-react'
 import { uploadImagem } from '../../services/cloudinaryService'
 
@@ -18,6 +18,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [uploading, setUploading] = useState(false)
   const [preview, setPreview] = useState<string | null>(imagemUrl || null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setPreview(imagemUrl || null)
+  }, [imagemUrl])
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

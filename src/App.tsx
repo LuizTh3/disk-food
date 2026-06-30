@@ -8,7 +8,7 @@ import AdminPage from './pages/AdminPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPedidosPage from './pages/AdminPedidosPage'
 import { AdminMesasPage } from './pages/admin/AdminMesasPage'
-import { AdminMaintenancePage } from './pages/admin/AdminMaintenancePage'
+import { DashboardPage } from './pages/admin/DashboardPage'
 import { ConfiguracoesPage } from './pages/admin/ConfiguracoesPage'
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute'
 import CategoriaList from './components/admin/CategoriaList'
@@ -27,7 +27,7 @@ function App() {
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminProtectedRoute />}>
           <Route element={<AdminPage />}>
-            <Route index element={<AdminMaintenancePage />} />
+            <Route index element={<DashboardPage />} />
             <Route path="configuracoes" element={<ConfiguracoesPage />} />
             <Route path="categorias" element={<CategoriaList />} />
             <Route path="produtos" element={<ProdutoList />} />

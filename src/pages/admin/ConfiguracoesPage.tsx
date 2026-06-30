@@ -55,9 +55,7 @@ function EstablishmentInfoSection() {
       whatsapp,
     }
 
-    if (imagemUrl) {
-      payload.imagemUrl = imagemUrl
-    }
+    payload.imagemUrl = imagemUrl
 
     const sucesso = await save(payload as Omit<EstabelecimentoAdmin, 'id'>)
 
@@ -229,10 +227,10 @@ function TogglesSection() {
       <div className="space-y-6 max-w-md">
         <div className="flex items-center justify-between p-4 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-lg">
           <div className="flex items-center gap-3">
-            <Store className={`w-5 h-5 ${aberto ? 'text-green-400' : 'text-red-400'}`} />
+            <Store className={`w-5 h-5 ${aberto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`} />
             <div>
               <p className="font-medium text-[var(--admin-text)]">Estabelecimento Aberto</p>
-              <p className={`text-sm ${aberto ? 'text-green-400' : 'text-red-400'}`}>
+              <p className={`text-sm ${aberto ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                 {aberto ? 'Aberto para pedidos' : 'Fechado — pedidos bloqueados'}
               </p>
             </div>
@@ -240,7 +238,7 @@ function TogglesSection() {
           <button
             type="button"
             onClick={() => alternarAberto(!aberto).catch(() => setErroAberto('Falha ao alternar. Tente novamente.'))}
-            className={`p-2 rounded-lg transition-colors ${aberto ? 'bg-green-900/30 text-green-400 hover:bg-green-900/50' : 'bg-red-900/30 text-red-400 hover:bg-red-900/50'}`}
+            className={`p-2 rounded-lg transition-colors ${aberto ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 dark:hover:bg-green-900/50' : 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50'}`}
             aria-label={aberto ? 'Fechar estabelecimento' : 'Abrir estabelecimento'}
           >
             {aberto ? <ToggleRight className="w-6 h-6" /> : <ToggleLeft className="w-6 h-6" />}

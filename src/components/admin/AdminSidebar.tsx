@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {List, Package, ClipboardList, X, LogOut, Table2, Cog } from 'lucide-react'
+import { LayoutDashboard, List, Package, ClipboardList, X, LogOut, Table2, Cog } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { adminAuthService } from '../../services/adminAuthService'
 
@@ -10,9 +10,10 @@ interface AdminSidebarProps {
 }
 
 const links = [
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },
   { to: '/admin/categorias', label: 'Categorias', icon: List },
   { to: '/admin/produtos', label: 'Produtos', icon: Package },
-  { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },
   { to: '/admin/mesas', label: 'Mesas', icon: Table2 },
   { to: '/admin/configuracoes', label: 'Configurações', icon: Cog },
 ]

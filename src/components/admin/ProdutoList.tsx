@@ -84,13 +84,13 @@ function SortableProdutoCard({ produto, onEdit, onDelete }: SortableProdutoCardP
             </span>
           )}
           {!produto.ativo && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-600 text-gray-200 text-xs rounded-full">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 text-xs rounded-full">
               <EyeOff className="w-3 h-3" />
               Inativo
             </span>
           )}
           {produto.ativo && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-900/30 text-green-400 text-xs rounded-full">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 text-xs rounded-full">
               <Eye className="w-3 h-3" />
               Ativo
             </span>
