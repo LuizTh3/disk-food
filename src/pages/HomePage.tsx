@@ -29,6 +29,8 @@ export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const usuario = useUserStore((state) => state.usuario)
   const preenchidoRef = useRef(false)
@@ -134,22 +136,31 @@ export default function HomePage() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false)
+    setSubmitError(null)
     reset()
   }
 
-  const handleEnviarPedido = async () => {
+  const handleOpenCart = () => {
     if (!estabelecimento.aberto) {
+      alert('O estabelecimento está fechado no momento. Pedidos não podem ser realizados.')
       return
     }
+    setSubmitError(null)
+    setIsModalOpen(true)
+  }
+
+  const handleEnviarPedido = async () => {
+    setSubmitError(null)
+    if (!estabelecimento.aberto) return
     const resultado = validateAll(subtotal)
-    if (resultado.isValid && itensPedido.length > 0) {
-      // Salvar pedido no histórico e criar/atualizar perfil do usuário
+    if (!resultado.isValid || itensPedido.length === 0) return
+
+    setSubmitting(true)
+    try {
       let usuario = useUserStore.getState().usuario
       const { pedidoService } = await import('../services/pedidoService')
       const { usuarioService } = await import('../services/usuarioService')
 
-      // Sempre usar os dados do carrinho para criar/atualizar o perfil,
-      // garantindo que pedidos com nome/telefone diferentes criem novas contas.
       const digitosContato = formData.contato.replace(/\D/g, '')
       const telefoneE164 = `+55${digitosContato}`
       const uidLocal = await gerarUidDoTelefone(telefoneE164)
@@ -234,6 +245,11 @@ export default function HomePage() {
       limparCarrinho()
       handleCloseModal()
       setIsConfirmationOpen(true)
+    } catch (err) {
+      const mensagem = err instanceof Error ? err.message : 'Erro ao enviar pedido. Tente novamente.'
+      setSubmitError(mensagem)
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -297,17 +313,35 @@ export default function HomePage() {
       {/* Carrinho flutuante */}
       <FloatingCart
         quantidadeTotal={quantidadeTotal}
-        onClick={() => {
-          if (!estabelecimento.aberto) {
-            alert('O estabelecimento está fechado no momento. Pedidos não podem ser realizados.')
-            return
-          }
-          setIsModalOpen(true)
-        }}
+        onClick={handleOpenCart}
       />
 
       {/* Modal de finalização */}
-      <OrderModal isOpen={isModalOpen} onClose={handleCloseModal}>
+      <OrderModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        footer={
+          <>
+            {submitError && (
+              <div className="mb-3 p-3 bg-red-900/30 text-red-400 rounded-lg text-sm" role="alert">
+                {submitError}
+              </div>
+            )}
+            <button
+              onClick={handleEnviarPedido}
+              disabled={!podeEnviar || submitting}
+              aria-disabled={!podeEnviar || submitting}
+              className={`w-full py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-200 touch-manipulation ${
+                podeEnviar && !submitting
+                  ? 'bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] shadow-lg hover:shadow-xl'
+                  : 'bg-[var(--color-text-secondary)] cursor-not-allowed opacity-60'
+              }`}
+            >
+              {submitting ? 'Enviando...' : 'Enviar pedido'}
+            </button>
+          </>
+        }
+      >
         {!estabelecimento.aberto && (
           <div className="mb-4 p-3 bg-red-900/30 text-red-400 rounded-lg flex items-center gap-2" role="alert">
             <XCircle className="w-5 h-5 flex-shrink-0" />
@@ -399,22 +433,6 @@ export default function HomePage() {
           onChangeObservacoes={(value) => setField('observacoes', value)}
           onBlurNome={() => validateField('nome')}
         />
-
-        {/* Botão de envio */}
-        <div className="pt-2">
-          <button
-            onClick={handleEnviarPedido}
-            disabled={!podeEnviar}
-            aria-disabled={!podeEnviar}
-            className={`w-full py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-200 ${
-              podeEnviar
-                ? 'bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] shadow-lg hover:shadow-xl'
-                : 'bg-[var(--color-text-secondary)] cursor-not-allowed opacity-60'
-            }`}
-          >
-            Enviar pedido
-          </button>
-        </div>
       </OrderModal>
 
       <LoginModal
