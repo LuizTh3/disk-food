@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import AdminSidebar from '../components/admin/AdminSidebar'
+import { useAdminNotificacaoSonora } from '../hooks/admin/useAdminNotificacaoSonora'
 
 export const AdminPage: React.FC = () => {
+  useAdminNotificacaoSonora()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
