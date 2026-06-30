@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Plus, Pencil, Trash2, Eye, EyeOff, GripVertical } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { Plus, Pencil, Trash2, Eye, EyeOff, GripVertical, ChevronDown } from 'lucide-react'
 import {
   DndContext,
   closestCenter,
@@ -130,6 +130,21 @@ export const ProdutoList: React.FC = () => {
   const [produtoEditando, setProdutoEditando] = useState<Produto | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [itensPorCategoria, setItensPorCategoria] = useState<Map<string, Produto[]>>(new Map())
+  const [categoriasFechadas, setCategoriasFechadas] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem('diskfood-admin-categorias-fechadas')
+      return saved ? new Set(JSON.parse(saved)) : new Set()
+    } catch {
+      return new Set()
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(
+      'diskfood-admin-categorias-fechadas',
+      JSON.stringify([...categoriasFechadas])
+    )
+  }, [categoriasFechadas])
 
   React.useEffect(() => {
     const map = new Map<string, Produto[]>()
@@ -163,6 +178,18 @@ export const ProdutoList: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   )
+
+  const toggleCategoria = (catId: string) => {
+    setCategoriasFechadas((prev) => {
+      const next = new Set(prev)
+      if (next.has(catId)) {
+        next.delete(catId)
+      } else {
+        next.add(catId)
+      }
+      return next
+    })
+  }
 
   const handleSave = async (data: Omit<Produto, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (produtoEditando) {
@@ -214,9 +241,20 @@ export const ProdutoList: React.FC = () => {
     const lista = itensPorCategoria.get(catId) || []
     if (lista.length === 0) return null
 
+    const fechada = categoriasFechadas.has(catId)
+
     return (
       <div key={catId}>
-        <h3 className="text-lg font-semibold text-[var(--admin-text)] mb-3">{titulo}</h3>
+        <button
+          onClick={() => toggleCategoria(catId)}
+          className="w-full flex items-center justify-between text-lg font-semibold text-[var(--admin-text)] mb-3 cursor-pointer"
+        >
+          <span>{titulo} ({lista.length})</span>
+          <ChevronDown
+            className={`w-5 h-5 transition-transform duration-200 ${fechada ? '-rotate-90' : ''}`}
+          />
+        </button>
+        {!fechada && (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -235,6 +273,7 @@ export const ProdutoList: React.FC = () => {
             </div>
           </SortableContext>
         </DndContext>
+        )}
       </div>
     )
   }
