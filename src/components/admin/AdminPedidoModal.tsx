@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X } from 'lucide-react'
+import { X, Printer } from 'lucide-react'
 import { Pedido } from '../../types'
 import { pedidoService } from '../../services/pedidoService'
 import { usuarioService } from '../../services/usuarioService'
@@ -15,6 +15,7 @@ import { DefineFreteModal } from '../orders/DefineFreteModal'
 import { CancelOrderModal } from './CancelOrderModal'
 import { ConfirmDialog } from './ConfirmDialog'
 import { FreightEditor } from './FreightEditor'
+import { AdminPedidoPrintView } from './AdminPedidoPrintView'
 
 interface AdminPedidoModalProps {
   pedido: Pedido
@@ -238,9 +239,19 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                 {new Date(pedido.createdAt).toLocaleString('pt-BR')}
               </p>
             </div>
-            <button onClick={onClose} aria-label="Fechar" className="p-2 rounded-lg hover:bg-[var(--admin-border)]">
-              <X className="w-5 h-5 text-[var(--admin-text-secondary)]" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => window.print()}
+                aria-label="Imprimir pedido"
+                className="p-2 rounded-lg hover:bg-[var(--admin-border)]"
+                title="Imprimir pedido"
+              >
+                <Printer className="w-5 h-5 text-[var(--admin-text-secondary)]" />
+              </button>
+              <button onClick={onClose} aria-label="Fechar" className="p-2 rounded-lg hover:bg-[var(--admin-border)]">
+                <X className="w-5 h-5 text-[var(--admin-text-secondary)]" />
+              </button>
+            </div>
           </div>
 
           <div className="p-6 space-y-4">
@@ -502,6 +513,8 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
         rotuloConfirmar="Sim"
         rotuloCancelar="Não"
       />
+
+      <AdminPedidoPrintView pedido={pedido} nomeCliente={nomeCliente} contato={contato} />
     </>
   )
 }

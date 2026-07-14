@@ -265,6 +265,8 @@ export interface Pedido {
   motivoCancelamento?: string
   observacoes?: string
   troco?: string
+  desconto?: number
+  cupom?: string
   createdAt: Date
   updatedAt: Date
 }
