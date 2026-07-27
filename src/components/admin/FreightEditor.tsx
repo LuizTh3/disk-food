@@ -2,12 +2,13 @@ import { useState } from 'react'
 
 interface FreightEditorProps {
   valorAtual: number
+  freteDefinido?: boolean
   onSalvar: (novoValor: number) => void
   onCancelar: () => void
 }
 
-export function FreightEditor({ valorAtual, onSalvar, onCancelar }: FreightEditorProps) {
-  const [valor, setValor] = useState(valorAtual > 0 ? valorAtual.toFixed(2).replace('.', ',') : '')
+export function FreightEditor({ valorAtual, freteDefinido = true, onSalvar, onCancelar }: FreightEditorProps) {
+  const [valor, setValor] = useState(freteDefinido && valorAtual > 0 ? valorAtual.toFixed(2).replace('.', ',') : '')
   const [erro, setErro] = useState('')
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,13 +26,19 @@ export function FreightEditor({ valorAtual, onSalvar, onCancelar }: FreightEdito
     onSalvar(numerico)
   }
 
+  const textoFreteAtual = !freteDefinido
+    ? 'Frete: A definir'
+    : valorAtual === 0
+    ? 'Frete: Grátis'
+    : `Frete atual: R$ ${valorAtual.toFixed(2).replace('.', ',')}`
+
   return (
     <div className="border-t border-[var(--admin-border)] pt-4">
       <label
         htmlFor="frete-editor-input"
         className="block text-sm font-medium text-[var(--admin-text)] mb-2"
       >
-        {valorAtual === 0 ? 'Frete: Grátis' : `Frete atual: R$ ${valorAtual.toFixed(2).replace('.', ',')}`}
+        {textoFreteAtual}
       </label>
       <div className="flex gap-2">
         <input

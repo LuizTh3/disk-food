@@ -3,6 +3,7 @@
  */
 
 import { Pedido, MetodoPagamento } from '../types'
+import { formatarFretePedido, obterResumoTotalCliente } from './frete'
 
 function getSaudacao(): string {
   const hora = new Date().getHours()
@@ -78,6 +79,8 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
     linhas.push('')
     linhas.push('Agradecemos pela preferência!')
   } else {
+    const resumoTotal = obterResumoTotalCliente(pedido)
+
     linhas.push(`Forma de pagamento: ${formatarPagamento(pedido.formaPagamento)}`)
     linhas.push('')
     linhas.push(formatarEndereco(pedido))
@@ -85,9 +88,9 @@ export function gerarMensagemRecebimento(pedido: Pedido, nomeCliente: string): s
       '',
       `Subtotal dos produtos: R$ ${pedido.subtotal.toFixed(2).replace('.', ',')}`,
       '',
-      `Taxa de entrega: R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}`,
+      `Taxa de entrega: ${formatarFretePedido(pedido)}`,
       '',
-      `*Total: R$ ${pedido.total.toFixed(2).replace('.', ',')}*`,
+      `*${resumoTotal.rotulo}: ${resumoTotal.valor}*`,
       '',
       '*Por favor, confirme se deseja prosseguir com o pedido informando "SIM" nesta conversa.*',
     )

@@ -120,6 +120,7 @@ export const pedidoService = {
     status: StatusPedido,
     dados?: {
       taxaEntrega?: number
+      freteDefinido?: boolean
       total?: number
       motivoCancelamento?: string
     }
@@ -130,6 +131,7 @@ export const pedidoService = {
       updatedAt: serverTimestamp(),
     }
     if (dados?.taxaEntrega !== undefined) updateData.taxaEntrega = dados.taxaEntrega
+    if (dados?.freteDefinido !== undefined) updateData.freteDefinido = dados.freteDefinido
     if (dados?.total !== undefined) updateData.total = dados.total
     if (dados?.motivoCancelamento !== undefined) updateData.motivoCancelamento = dados.motivoCancelamento
     await updateDoc(ref, updateData)
@@ -148,6 +150,7 @@ export const pedidoService = {
 
     await updateDoc(ref, {
       taxaEntrega,
+      freteDefinido: true,
       total,
       updatedAt: serverTimestamp(),
     })

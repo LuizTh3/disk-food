@@ -16,6 +16,8 @@ import { CancelOrderModal } from './CancelOrderModal'
 import { ConfirmDialog } from './ConfirmDialog'
 import { FreightEditor } from './FreightEditor'
 import { AdminPedidoPrintView } from './AdminPedidoPrintView'
+import { freteEstaDefinido } from '../../utils/frete'
+import { OrderAction } from '../../constants/orderStates'
 
 interface AdminPedidoModalProps {
   pedido: Pedido
@@ -45,6 +47,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   const [nomeCliente, setNomeCliente] = useState('')
   const [contato, setContato] = useState('')
   const [freteDefinidoNestaSessao, setFreteDefinidoNestaSessao] = useState(false)
+  const [valorFreteNestaSessao, setValorFreteNestaSessao] = useState<number | null>(null)
 
   const deliveryState = useOrderDeliveryStore((state) => state.pedidos[pedido.id]?.estado || 'frete_definido')
 
@@ -98,6 +101,8 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
     try {
       await pedidoService.atualizarTaxaEntrega(pedido.id, novoValor)
       useOrderDeliveryStore.getState().setEstado(pedido.id, deliveryState, novoValor)
+      setFreteDefinidoNestaSessao(true)
+      setValorFreteNestaSessao(novoValor)
       setEditandoFrete(false)
       onAtualizar()
     } catch {
@@ -137,11 +142,11 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
     }
   }
 
-  const handleDeliveryAction = async (acao: string, motivo: string) => {
+  const handleDeliveryAction = async (acao: OrderAction, motivo: string) => {
     switch (acao) {
       case 'enviar_whatsapp': {
         if (contato) {
-          const mensagem = gerarMensagemRecebimento(pedido, nomeCliente)
+          const mensagem = gerarMensagemRecebimento(pedidoComFreteAtualizado, nomeCliente)
           const url = gerarUrlWhatsApp(contato, mensagem)
           window.open(url, '_blank')
           useOrderDeliveryStore.getState().transicionar(pedido.id, 'enviar_whatsapp', motivo)
@@ -150,7 +155,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
       }
       case 'contatar_cliente': {
         if (contato) {
-          const mensagem = gerarMensagemContato(pedido, nomeCliente)
+          const mensagem = gerarMensagemContato(pedidoComFreteAtualizado, nomeCliente)
           const url = gerarUrlWhatsApp(contato, mensagem)
           window.open(url, '_blank')
         }
@@ -166,7 +171,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
           await useOrderDeliveryStore.getState().transicionar(pedido.id, 'enviar_entrega', motivo)
           onAtualizar()
           if (contato) {
-            const mensagem = gerarMensagemEntrega(pedido, nomeCliente)
+            const mensagem = gerarMensagemEntrega(pedidoComFreteAtualizado, nomeCliente)
             const url = gerarUrlWhatsApp(contato, mensagem)
             window.open(url, '_blank')
           }
@@ -180,7 +185,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
       default: {
         setEnviando(true)
         try {
-          await useOrderDeliveryStore.getState().transicionar(pedido.id, acao as any, motivo)
+          await useOrderDeliveryStore.getState().transicionar(pedido.id, acao, motivo)
           onAtualizar()
         } catch {
           alert('Erro ao processar ação.')
@@ -199,6 +204,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
       useOrderDeliveryStore.getState().setEstado(pedido.id, 'frete_definido', valor)
       setMostrarDefinirFrete(false)
       setFreteDefinidoNestaSessao(true)
+      setValorFreteNestaSessao(valor)
       onAtualizar()
     } catch {
       alert('Erro ao definir frete.')
@@ -210,6 +216,19 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
   const possuiWhatsApp = contato ? /^\d+$/.test(contato.replace(/\D/g, '')) && contato.replace(/\D/g, '').length >= 11 : false
 
   const ehDelivery = pedido.modalidade === 'delivery'
+  const freteDefinido = freteDefinidoNestaSessao || freteEstaDefinido(pedido)
+  const valorFrete = valorFreteNestaSessao ?? pedido.taxaEntrega
+  const textoFrete = !freteDefinido
+    ? 'A definir'
+    : valorFrete > 0
+    ? `R$ ${valorFrete.toFixed(2).replace('.', ',')}`
+    : 'Grátis'
+  const pedidoComFreteAtualizado: Pedido = {
+    ...pedido,
+    taxaEntrega: valorFrete,
+    freteDefinido,
+    total: pedido.subtotal + valorFrete,
+  }
 
   return (
     <>
@@ -310,9 +329,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               {ehDelivery && (
                 <div className="flex justify-between text-sm">
                   <span className="text-[var(--admin-text-secondary)]">Frete</span>
-                  <span className="text-[var(--admin-text)]">
-                    {pedido.taxaEntrega > 0 ? `R$ ${pedido.taxaEntrega.toFixed(2).replace('.', ',')}` : 'Grátis'}
-                  </span>
+                  <span className="text-[var(--admin-text)]">{textoFrete}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold">
@@ -358,7 +375,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               )}
             </div>
 
-            {ehDelivery && pedido.status === 'aguardando' && pedido.taxaEntrega === 0 && !freteDefinidoNestaSessao && !mostrarDefinirFrete && !editandoFrete && (
+            {ehDelivery && pedido.status === 'aguardando' && !freteDefinido && !mostrarDefinirFrete && !editandoFrete && (
               <div className="border-t border-[var(--admin-border)] pt-4">
                 <button
                   onClick={() => setMostrarDefinirFrete(true)}
@@ -371,7 +388,8 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
 
             {editandoFrete && ehDelivery && (
               <FreightEditor
-                valorAtual={pedido.taxaEntrega}
+                valorAtual={valorFrete}
+                freteDefinido={freteDefinido}
                 onSalvar={handleSalvarFrete}
                 onCancelar={() => setEditandoFrete(false)}
               />
@@ -381,7 +399,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
               <div className="border-t border-[var(--admin-border)] pt-4">
                 <OrderActionButtons
                   pedidoId={pedido.id}
-                  estado={deliveryState as any}
+                  estado={deliveryState}
                   contatoCliente={contato || null}
                   nomeCliente={nomeCliente}
                   possuiWhatsApp={possuiWhatsApp}
@@ -414,7 +432,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                     <button
                       onClick={() => {
                         if (contato) {
-                          const mensagem = gerarMensagemRecebimento(pedido, nomeCliente)
+                          const mensagem = gerarMensagemRecebimento(pedidoComFreteAtualizado, nomeCliente)
                           const url = gerarUrlWhatsApp(contato, mensagem)
                           window.open(url, '_blank')
                         }
@@ -445,7 +463,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                     <button
                       onClick={() => {
                         if (contato) {
-                          const mensagem = gerarMensagemContato(pedido, nomeCliente)
+                          const mensagem = gerarMensagemContato(pedidoComFreteAtualizado, nomeCliente)
                           const url = gerarUrlWhatsApp(contato, mensagem)
                           window.open(url, '_blank')
                         }
@@ -461,7 +479,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                   <button
                     onClick={() => {
                       if (contato) {
-                        const mensagem = gerarMensagemContato(pedido, nomeCliente)
+                        const mensagem = gerarMensagemContato(pedidoComFreteAtualizado, nomeCliente)
                         const url = gerarUrlWhatsApp(contato, mensagem)
                         window.open(url, '_blank')
                       }
@@ -476,7 +494,7 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                   <button
                     onClick={() => {
                       if (contato) {
-                        const mensagem = gerarMensagemContato(pedido, nomeCliente)
+                        const mensagem = gerarMensagemContato(pedidoComFreteAtualizado, nomeCliente)
                         const url = gerarUrlWhatsApp(contato, mensagem)
                         window.open(url, '_blank')
                       }
@@ -514,7 +532,11 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
         rotuloCancelar="Não"
       />
 
-      <AdminPedidoPrintView pedido={pedido} nomeCliente={nomeCliente} contato={contato} />
+      <AdminPedidoPrintView
+        pedido={pedidoComFreteAtualizado}
+        nomeCliente={nomeCliente}
+        contato={contato}
+      />
     </>
   )
 }

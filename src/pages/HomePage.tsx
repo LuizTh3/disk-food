@@ -202,6 +202,7 @@ export default function HomePage() {
           })),
           subtotal,
           taxaEntrega: 0,
+          freteDefinido: formData.tipoPedido !== 'delivery',
           total: subtotal,
           formaPagamento: formData.metodoPagamento || 'pix',
           modalidade: formData.tipoPedido || 'mesa',

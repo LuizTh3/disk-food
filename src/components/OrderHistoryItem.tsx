@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Pedido } from '../types'
 import { formatarDataPedido, formatarPreco, formatarStatusPedido } from '../utils/formatters'
+import { freteEstaDefinido } from '../utils/frete'
 
 interface OrderHistoryItemProps {
   pedido: Pedido
@@ -20,6 +21,9 @@ export function OrderHistoryItem({ pedido, destacado = false }: OrderHistoryItem
   const navigate = useNavigate()
 
   const totalItens = pedido.itens.reduce((acc, item) => acc + item.quantidade, 0)
+  const totalPedido = pedido.modalidade === 'delivery' && !freteEstaDefinido(pedido)
+    ? `${formatarPreco(pedido.subtotal)} + frete a definir`
+    : formatarPreco(pedido.total)
 
   return (
     <div
@@ -41,7 +45,7 @@ export function OrderHistoryItem({ pedido, destacado = false }: OrderHistoryItem
       </div>
 
       <p className="text-sm text-[var(--color-text-primary)] mb-1">
-        {totalItens} {totalItens === 1 ? 'item' : 'itens'} - {formatarPreco(pedido.total)}
+        {totalItens} {totalItens === 1 ? 'item' : 'itens'} - {totalPedido}
       </p>
 
       {pedido.modalidade === 'mesa' && pedido.mesaIdentificador && (
@@ -53,12 +57,6 @@ export function OrderHistoryItem({ pedido, destacado = false }: OrderHistoryItem
       {pedido.status === 'aguardando' && (
         <p className="text-xs text-[var(--color-text-secondary)] mb-2">
           Aguardando confirmacao do estabelecimento
-        </p>
-      )}
-
-      {pedido.status === 'cancelado' && pedido.motivoCancelamento && (
-        <p className="text-xs text-red-600 mb-2">
-          Motivo: {pedido.motivoCancelamento}
         </p>
       )}
 

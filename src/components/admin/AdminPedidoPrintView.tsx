@@ -9,6 +9,7 @@ import {
   formatarPreco,
   formatarStatusPedido,
 } from '../../utils/printOrder'
+import { formatarFretePedido } from '../../utils/frete'
 
 interface AdminPedidoPrintViewProps {
   pedido: Pedido
@@ -95,7 +96,7 @@ export function AdminPedidoPrintView({ pedido, nomeCliente, contato }: AdminPedi
         {ehDelivery && (
           <div className="flex justify-between">
             <span>Frete</span>
-            <span>{pedido.taxaEntrega > 0 ? formatarPreco(pedido.taxaEntrega) : 'Grátis'}</span>
+            <span>{formatarFretePedido(pedido)}</span>
           </div>
         )}
 

@@ -6,6 +6,7 @@ import { produtoService } from '../services/produtoService'
 import { useCartStore } from '../store/cartStore'
 import { Pedido, ItemCarrinho } from '../types'
 import { formatarPreco, formatarStatusPedido, formatarDataPedido } from '../utils/formatters'
+import { formatarFretePedido, obterResumoTotalCliente } from '../utils/frete'
 import { OrderDetailItem } from './OrderDetailItem'
 
 export function OrderDetail() {
@@ -38,8 +39,8 @@ export function OrderDetail() {
         } else {
           setError('Pedido não encontrado.')
         }
-      } catch (e: any) {
-        setError(e.message || 'Erro ao carregar pedido.')
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : 'Erro ao carregar pedido.')
       } finally {
         setLoading(false)
       }
@@ -112,6 +113,8 @@ export function OrderDetail() {
     )
   }
 
+  const resumoTotal = obterResumoTotalCliente(pedido)
+
   return (
     <div className="min-h-screen bg-[var(--color-background)] pb-24">
       <div className="mx-auto max-w-3xl w-full min-w-[340px] relative">
@@ -150,12 +153,6 @@ export function OrderDetail() {
             </span>
           </div>
 
-          {pedido.status === 'cancelado' && pedido.motivoCancelamento && (
-            <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
-              <span className="font-medium">Motivo do cancelamento:</span> {pedido.motivoCancelamento}
-            </div>
-          )}
-
           {/* Itens */}
           <div>
             <h2 className="text-sm font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
@@ -181,13 +178,15 @@ export function OrderDetail() {
               <span className="text-[var(--color-text-secondary)]">Subtotal</span>
               <span className="text-[var(--color-text-primary)]">{formatarPreco(pedido.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-[var(--color-text-secondary)]">Taxa de entrega</span>
-              <span className="text-[var(--color-text-primary)]">{formatarPreco(pedido.taxaEntrega)}</span>
-            </div>
+            {pedido.modalidade === 'delivery' && (
+              <div className="flex justify-between text-sm">
+                <span className="text-[var(--color-text-secondary)]">Taxa de entrega</span>
+                <span className="text-[var(--color-text-primary)]">{formatarFretePedido(pedido)}</span>
+              </div>
+            )}
             <div className="border-t border-[var(--color-border)] pt-2 flex justify-between">
-              <span className="font-semibold text-[var(--color-text-primary)]">Total</span>
-              <span className="font-bold text-[var(--color-primary)]">{formatarPreco(pedido.total)}</span>
+              <span className="font-semibold text-[var(--color-text-primary)]">{resumoTotal.rotulo}</span>
+              <span className="font-bold text-[var(--color-primary)]">{resumoTotal.valor}</span>
             </div>
           </div>
 

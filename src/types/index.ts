@@ -253,6 +253,7 @@ export interface Pedido {
   itens: ItemPedidoFirestore[]
   subtotal: number
   taxaEntrega: number
+  freteDefinido?: boolean
   total: number
   formaPagamento: MetodoPagamento
   modalidade: TipoPedido
