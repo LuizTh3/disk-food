@@ -39,14 +39,14 @@ export function AdminPedidoPrintView({ pedido, nomeCliente, contato }: AdminPedi
       </div>
 
       <div className="thermal-section">
-        <div className="thermal-label">Cliente</div>
+        <div className="thermal-label">Cliente:</div>
         <div>{nomeCliente || 'Não informado'}</div>
         {contato && <div>{contato}</div>}
       </div>
 
       {ehDelivery && pedido.enderecoEntrega && (
         <div className="thermal-section">
-          <div className="thermal-label">Endereço</div>
+          <div className="thermal-label">Endereço:</div>
           <div>{formatarEnderecoEntrega(pedido.enderecoEntrega)}</div>
           {pedido.enderecoEntrega.referencia && (
             <div>Ref: {pedido.enderecoEntrega.referencia}</div>
