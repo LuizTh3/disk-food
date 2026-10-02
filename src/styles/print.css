@@ -82,6 +82,19 @@
     margin-left: 2mm;
   }
 
+  .thermal-print-view .thermal-child-group {
+    margin-top: 1mm;
+    break-inside: avoid;
+  }
+
+  .thermal-print-view .thermal-child-group-title {
+    font-weight: bold;
+  }
+
+  .thermal-print-view .thermal-child-item {
+    margin-left: 2mm;
+  }
+
   .thermal-print-view .thermal-total {
     font-size: 16pt;
     font-weight: bold;

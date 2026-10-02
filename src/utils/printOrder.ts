@@ -8,6 +8,13 @@ import { formatarPreco, formatarDataPedido, formatarStatusPedido } from './forma
 
 export { formatarPreco, formatarDataPedido, formatarStatusPedido }
 
+type ItemFilhoPedido = NonNullable<ItemPedidoFirestore['itensFilhos']>[number]
+
+export interface GrupoItensFilhosImpressao {
+  subcategoriaTitulo: string
+  itens: ItemFilhoPedido[]
+}
+
 /**
  * Retorna o texto de exibição de um item do pedido, incluindo variação.
  */
@@ -29,6 +36,31 @@ export const formatarItensFilhos = (item: ItemPedidoFirestore): string => {
   return item.itensFilhos
     .map((filho) => `${filho.quantidade}x ${filho.subcategoriaTitulo}: ${filho.itemNome}`)
     .join(' / ')
+}
+
+/**
+ * Agrupa os itens filhos por subcategoria para evitar leitura ambígua na impressão.
+ */
+export const agruparItensFilhosPorSubcategoria = (
+  item: ItemPedidoFirestore,
+): GrupoItensFilhosImpressao[] => {
+  if (!item.itensFilhos || item.itensFilhos.length === 0) {
+    return []
+  }
+
+  const grupos = new Map<string, ItemFilhoPedido[]>()
+
+  for (const filho of item.itensFilhos) {
+    const titulo = filho.subcategoriaTitulo || 'Itens'
+    const itensDoGrupo = grupos.get(titulo) || []
+    itensDoGrupo.push(filho)
+    grupos.set(titulo, itensDoGrupo)
+  }
+
+  return Array.from(grupos.entries()).map(([subcategoriaTitulo, itens]) => ({
+    subcategoriaTitulo,
+    itens,
+  }))
 }
 
 /**

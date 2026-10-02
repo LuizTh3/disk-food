@@ -5,7 +5,7 @@ import {
   formatarFormaPagamento,
   formatarModalidade,
   formatarNomeItem,
-  formatarItensFilhos,
+  agruparItensFilhosPorSubcategoria,
   formatarPreco,
   formatarStatusPedido,
 } from '../../utils/printOrder'
@@ -68,22 +68,37 @@ export function AdminPedidoPrintView({ pedido, nomeCliente, contato }: AdminPedi
             <div className="thermal-empty">Nenhum item</div>
           )}
 
-          {pedido.itens.map((item, indice) => (
-            <div key={indice} className="thermal-item">
-              <div className="flex justify-between">
-                <span className="thermal-item-name">
-                  {item.quantidade}x {formatarNomeItem(item)}
-                </span>
-                <span>{formatarPreco(item.precoTotal)}</span>
-              </div>
+          {pedido.itens.map((item, indice) => {
+            const gruposItensFilhos = agruparItensFilhosPorSubcategoria(item)
 
-              {item.itensFilhos && item.itensFilhos.length > 0 && (
-                <div className="thermal-item-children">
-                  {formatarItensFilhos(item)}
+            return (
+              <div key={indice} className="thermal-item">
+                <div className="flex justify-between">
+                  <span className="thermal-item-name">
+                    {item.quantidade}x {formatarNomeItem(item)}
+                  </span>
+                  <span>{formatarPreco(item.precoTotal)}</span>
                 </div>
-              )}
-            </div>
-          ))}
+
+                {gruposItensFilhos.length > 0 && (
+                  <div className="thermal-item-children">
+                    {gruposItensFilhos.map((grupo) => (
+                      <div key={grupo.subcategoriaTitulo} className="thermal-child-group">
+                        <div className="thermal-child-group-title">
+                          {grupo.subcategoriaTitulo}:
+                        </div>
+                        {grupo.itens.map((filho, filhoIndice) => (
+                          <div key={`${filho.itemId}-${filhoIndice}`} className="thermal-child-item">
+                            {filho.quantidade}x {filho.itemNome}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
 
