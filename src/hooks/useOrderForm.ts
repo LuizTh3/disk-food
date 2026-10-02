@@ -6,7 +6,9 @@ const estadoInicial: OrderFormData = {
   tipoPedido: null,
   nome: '',
   contato: '',
-  endereco: '',
+  bairro: '',
+  logradouro: '',
+  numero: '',
   pontoReferencia: '',
   metodoPagamento: null,
   troco: '',
@@ -20,7 +22,7 @@ interface UseOrderFormReturn {
   errors: Record<string, string>
   isValid: boolean
   setField: <K extends keyof OrderFormData>(field: K, value: OrderFormData[K]) => void
-  validateField: (field: keyof OrderFormData, subtotal?: number) => string | null
+  validateField: (field: keyof OrderFormData | 'endereco', subtotal?: number) => string | null
   validateAll: (subtotal: number) => ValidationResult
   reset: () => void
 }
@@ -38,7 +40,7 @@ export function useOrderForm(): UseOrderFormReturn {
     })
   }, [])
 
-  const validateField = useCallback((field: keyof OrderFormData, subtotal?: number): string | null => {
+  const validateField = useCallback((field: keyof OrderFormData | 'endereco', subtotal?: number): string | null => {
     let erro: string | null = null
 
     switch (field) {
@@ -50,7 +52,22 @@ export function useOrderForm(): UseOrderFormReturn {
         break
       case 'endereco':
         if (formData.tipoPedido === 'delivery') {
-          erro = validarEndereco(formData.endereco)
+          erro = validarEndereco({
+            bairro: formData.bairro,
+            logradouro: formData.logradouro,
+            numero: formData.numero,
+          })
+        }
+        break
+      case 'bairro':
+      case 'logradouro':
+      case 'numero':
+        if (formData.tipoPedido === 'delivery') {
+          erro = validarEndereco({
+            bairro: formData.bairro,
+            logradouro: formData.logradouro,
+            numero: formData.numero,
+          })
         }
         break
       case 'troco':
@@ -89,7 +106,11 @@ export function useOrderForm(): UseOrderFormReturn {
     }
 
     if (formData.tipoPedido === 'delivery') {
-      const erroEndereco = validarEndereco(formData.endereco)
+      const erroEndereco = validarEndereco({
+        bairro: formData.bairro,
+        logradouro: formData.logradouro,
+        numero: formData.numero,
+      })
       if (erroEndereco) novosErros.endereco = erroEndereco
 
       if (!formData.metodoPagamento) {

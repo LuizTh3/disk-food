@@ -18,6 +18,7 @@ import { FreightEditor } from './FreightEditor'
 import { AdminPedidoPrintView } from './AdminPedidoPrintView'
 import { freteEstaDefinido } from '../../utils/frete'
 import { OrderAction } from '../../constants/orderStates'
+import { formatarLinhaEndereco, formatarReferenciaComRotulo } from '../../utils/address'
 
 interface AdminPedidoModalProps {
   pedido: Pedido
@@ -352,15 +353,11 @@ export function AdminPedidoModal({ pedido, onClose, onAtualizar }: AdminPedidoMo
                 <>
                   <p className="text-[var(--admin-text)]">
                     <span className="font-medium">Endereço:</span>{' '}
-                    {pedido.enderecoEntrega.logradouro}, {pedido.enderecoEntrega.numero}{' '}
-                    {pedido.enderecoEntrega.bairro && `- ${pedido.enderecoEntrega.bairro}`}
+                    {formatarLinhaEndereco(pedido.enderecoEntrega)}
                   </p>
-                  {pedido.enderecoEntrega.referencia && (
-                    <p className="text-[var(--admin-text-secondary)]">
-                      <span className="font-medium">Ponto de referência:</span>{' '}
-                      {pedido.enderecoEntrega.referencia}
-                    </p>
-                  )}
+                  <p className="text-[var(--admin-text-secondary)]">
+                    {formatarReferenciaComRotulo(pedido.enderecoEntrega)}
+                  </p>
                 </>
               )}
               {pedido.observacoes && (

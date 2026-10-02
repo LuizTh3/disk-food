@@ -1,30 +1,17 @@
 import { useMesas } from '../hooks/useMesas'
 import { Table2, Check } from 'lucide-react'
-import { aplicarMascaraTelefone, extrairDigitosTelefone } from '../utils/formatters'
 
 interface MesaCheckoutFormProps {
   mesaId: string | null
-  contato: string
-  errorContato?: string
   onSelectMesa: (mesaId: string, identificador: string) => void
-  onChangeContato: (value: string) => void
 }
 
 export function MesaCheckoutForm({
   mesaId,
-  contato,
-  errorContato,
   onSelectMesa,
-  onChangeContato,
 }: MesaCheckoutFormProps) {
   const { mesas, loading } = useMesas()
   const sorted = [...mesas].sort((a, b) => a.ordem - b.ordem)
-
-  const handleContatoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitos = extrairDigitosTelefone(e.target.value)
-    const mascarado = aplicarMascaraTelefone(digitos)
-    onChangeContato(mascarado)
-  }
 
   if (loading) {
     return <div className="text-sm text-[var(--color-text-secondary)] py-4 text-center">Carregando mesas...</div>
@@ -60,26 +47,6 @@ export function MesaCheckoutForm({
             </button>
           ))}
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="mesa-contato" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
-          Contato <span className="text-red-500">*</span>
-        </label>
-        <input
-          id="mesa-contato"
-          type="tel"
-          value={contato}
-          onChange={handleContatoChange}
-          placeholder="68 99999-9999"
-          maxLength={13}
-          aria-required="true"
-          aria-describedby={errorContato ? 'mesa-contato-error' : undefined}
-          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
-        />
-        {errorContato && (
-          <p id="mesa-contato-error" role="alert" className="mt-1 text-sm text-red-600">{errorContato}</p>
-        )}
       </div>
     </div>
   )

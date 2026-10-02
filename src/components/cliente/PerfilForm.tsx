@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useUserStore } from '../../store/userStore'
 import { validarNome, validarContato } from '../../utils/validators'
+import { criarEnderecoEntrega } from '../../utils/address'
 import { aplicarMascaraTelefone, extrairDigitosTelefone, formatarCelularE164 } from '../../utils/formatters'
 
 export function PerfilForm() {
   const { usuario, atualizarPerfil } = useUserStore()
   const [nome, setNome] = useState('')
   const [telefone, setTelefone] = useState('')
-  const [endereco, setEndereco] = useState('')
+  const [bairro, setBairro] = useState('')
+  const [logradouro, setLogradouro] = useState('')
+  const [numero, setNumero] = useState('')
   const [referencia, setReferencia] = useState('')
   const [erros, setErros] = useState<Record<string, string>>({})
   const [salvo, setSalvo] = useState(false)
@@ -17,7 +20,9 @@ export function PerfilForm() {
       setNome(usuario.nome || '')
       const digitos = extrairDigitosTelefone((usuario.telefone || '').replace(/^\+55/, ''))
       setTelefone(aplicarMascaraTelefone(digitos))
-      setEndereco(usuario.endereco?.logradouro ?? '')
+      setBairro(usuario.endereco?.bairro ?? '')
+      setLogradouro(usuario.endereco?.logradouro ?? '')
+      setNumero(usuario.endereco?.numero ?? '')
       setReferencia(usuario.endereco?.referencia ?? '')
     }
   }, [usuario])
@@ -41,7 +46,9 @@ export function PerfilForm() {
     atualizarPerfil({
       nome,
       telefone: telefoneE164,
-      endereco: endereco ? { logradouro: endereco, numero: '', bairro: '', cidade: '', referencia: referencia || undefined } : undefined,
+      endereco: bairro || logradouro || numero
+        ? criarEnderecoEntrega(logradouro, numero, bairro, referencia)
+        : undefined,
     })
 
     setSalvo(true)
@@ -92,15 +99,41 @@ export function PerfilForm() {
       </div>
 
       <div>
-        <label htmlFor="endereco" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
-          Endereço
+        <label htmlFor="bairro" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Bairro
         </label>
-        <textarea
-          id="endereco"
-          value={endereco}
-          onChange={(e) => setEndereco(e.target.value)}
-          rows={3}
-          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors resize-none"
+        <input
+          id="bairro"
+          type="text"
+          value={bairro}
+          onChange={(e) => setBairro(e.target.value)}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="logradouro" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Logradouro
+        </label>
+        <input
+          id="logradouro"
+          type="text"
+          value={logradouro}
+          onChange={(e) => setLogradouro(e.target.value)}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="numero" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Número
+        </label>
+        <input
+          id="numero"
+          type="text"
+          value={numero}
+          onChange={(e) => setNumero(e.target.value)}
+          className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card-bg)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-colors"
         />
       </div>
 

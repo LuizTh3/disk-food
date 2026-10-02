@@ -4,6 +4,7 @@
  */
 
 import { ItemPedidoFirestore, Endereco, MetodoPagamento } from '../types'
+import { formatarEnderecoComRotulo } from './address'
 import { formatarPreco, formatarDataPedido, formatarStatusPedido } from './formatters'
 
 export { formatarPreco, formatarDataPedido, formatarStatusPedido }
@@ -64,18 +65,10 @@ export const agruparItensFilhosPorSubcategoria = (
 }
 
 /**
- * Retorna o endereço de entrega em uma única linha.
+ * Retorna o endereço de entrega no padrão de leitura operacional.
  */
 export const formatarEnderecoEntrega = (endereco: Endereco): string => {
-  const partes = [
-    endereco.logradouro,
-    endereco.numero,
-    endereco.complemento,
-    endereco.bairro,
-    endereco.cidade,
-  ].filter(Boolean)
-
-  return partes.join(', ')
+  return formatarEnderecoComRotulo(endereco)
 }
 
 /**

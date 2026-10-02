@@ -8,9 +8,12 @@
 
 import { db } from './firebase'
 import {
+  collection,
+  deleteField,
   doc,
   setDoc,
   getDoc,
+  getDocs,
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore'
@@ -104,5 +107,18 @@ export const usuarioService = {
       endereco,
       updatedAt: serverTimestamp(),
     })
+  },
+
+  async resetarEnderecosUsuarios(): Promise<number> {
+    const snap = await getDocs(collection(db, COLECAO))
+    const atualizacoes = snap.docs.map((usuarioDoc) =>
+      updateDoc(usuarioDoc.ref, {
+        endereco: deleteField(),
+        updatedAt: serverTimestamp(),
+      }),
+    )
+
+    await Promise.all(atualizacoes)
+    return snap.size
   },
 }

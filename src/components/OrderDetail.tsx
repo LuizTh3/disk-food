@@ -5,6 +5,7 @@ import { pedidoService } from '../services/pedidoService'
 import { produtoService } from '../services/produtoService'
 import { useCartStore } from '../store/cartStore'
 import { Pedido, ItemCarrinho } from '../types'
+import { formatarEnderecoComRotulo, formatarReferenciaComRotulo } from '../utils/address'
 import { formatarPreco, formatarStatusPedido, formatarDataPedido } from '../utils/formatters'
 import { formatarFretePedido, obterResumoTotalCliente } from '../utils/frete'
 import { OrderDetailItem } from './OrderDetailItem'
@@ -205,20 +206,11 @@ export function OrderDetail() {
               <div>
                 <span className="text-xs text-[var(--color-text-secondary)]">Endereço de entrega</span>
                 <p className="text-sm text-[var(--color-text-primary)]">
-                  {[
-                    pedido.enderecoEntrega.logradouro,
-                    pedido.enderecoEntrega.numero,
-                    pedido.enderecoEntrega.bairro,
-                    pedido.enderecoEntrega.cidade,
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
+                  {formatarEnderecoComRotulo(pedido.enderecoEntrega)}
                 </p>
-                {pedido.enderecoEntrega.referencia && (
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-                    Ref: {pedido.enderecoEntrega.referencia}
-                  </p>
-                )}
+                <p className="text-xs text-[var(--color-text-secondary)] mt-1">
+                  {formatarReferenciaComRotulo(pedido.enderecoEntrega)}
+                </p>
               </div>
             )}
             {pedido.observacoes && (

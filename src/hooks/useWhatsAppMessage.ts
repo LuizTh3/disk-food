@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { OrderFormData, ItemPedido } from '../types'
 import { CONFIG } from '../constants/config'
+import { criarEnderecoEntrega, formatarLinhaEndereco } from '../utils/address'
 import { formatarPreco } from '../utils/formatters'
 
 interface UseWhatsAppMessageReturn {
@@ -31,10 +32,16 @@ export function useWhatsAppMessage(): UseWhatsAppMessageReturn {
       linhas.push(`👤 Nome: ${formData.nome}`)
       linhas.push(`📞 Contato: ${formData.contato}`)
     } else {
+      const endereco = criarEnderecoEntrega(
+        formData.logradouro,
+        formData.numero,
+        formData.bairro,
+        formData.pontoReferencia,
+      )
       linhas.push('📍 Delivery')
-      linhas.push(`Endereço: ${formData.endereco}`)
-      if (formData.pontoReferencia) {
-        linhas.push(`Ponto de referência: ${formData.pontoReferencia}`)
+      linhas.push(`Endereço: ${formatarLinhaEndereco(endereco)}`)
+      if (endereco.referencia) {
+        linhas.push(`Ponto de referência: ${endereco.referencia}`)
       }
       linhas.push('Frete: A combinar')
       linhas.push(`Contato: ${formData.contato}`)

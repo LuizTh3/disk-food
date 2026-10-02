@@ -1,50 +1,81 @@
-import { aplicarMascaraTelefone, extrairDigitosTelefone } from '../utils/formatters'
 import { FormValidation } from './FormValidation'
 
 interface DeliveryFormProps {
-  endereco: string
+  bairro: string
+  logradouro: string
+  numero: string
   pontoReferencia: string
-  contato: string
   errorEndereco?: string
-  errorContato?: string
-  onChangeEndereco: (value: string) => void
+  onChangeBairro: (value: string) => void
+  onChangeLogradouro: (value: string) => void
+  onChangeNumero: (value: string) => void
   onChangePontoReferencia: (value: string) => void
-  onChangeContato: (value: string) => void
   onBlurEndereco: () => void
-  onBlurContato: () => void
 }
 
 export function DeliveryForm({
-  endereco,
+  bairro,
+  logradouro,
+  numero,
   pontoReferencia,
-  contato,
   errorEndereco,
-  errorContato,
-  onChangeEndereco,
+  onChangeBairro,
+  onChangeLogradouro,
+  onChangeNumero,
   onChangePontoReferencia,
-  onChangeContato,
   onBlurEndereco,
-  onBlurContato,
 }: DeliveryFormProps) {
-  const handleContatoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitos = extrairDigitosTelefone(e.target.value)
-    const mascarado = aplicarMascaraTelefone(digitos)
-    onChangeContato(mascarado)
-  }
-
   return (
     <div className="space-y-4">
+      <h3 className="text-sm font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide">
+        Endereço de Entrega
+      </h3>
+
       <div>
-        <label htmlFor="delivery-endereco" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
-          Endereço <span className="text-red-500">*</span>
+        <label htmlFor="delivery-bairro" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Bairro <span className="text-red-500">*</span>
         </label>
         <input
-          id="delivery-endereco"
+          id="delivery-bairro"
           type="text"
-          value={endereco}
-          onChange={(e) => onChangeEndereco(e.target.value)}
+          value={bairro}
+          onChange={(e) => onChangeBairro(e.target.value)}
           onBlur={onBlurEndereco}
-          placeholder="Rua, número, bairro, cidade"
+          placeholder="Ex: Centro"
+          aria-required="true"
+          aria-describedby={errorEndereco ? 'delivery-endereco-error' : undefined}
+          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="delivery-logradouro" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Rua <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="delivery-logradouro"
+          type="text"
+          value={logradouro}
+          onChange={(e) => onChangeLogradouro(e.target.value)}
+          onBlur={onBlurEndereco}
+          placeholder="Rua, avenida, travessa..."
+          aria-required="true"
+          aria-describedby={errorEndereco ? 'delivery-endereco-error' : undefined}
+          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="delivery-numero" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
+          Número <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="delivery-numero"
+          type="text"
+          value={numero}
+          onChange={(e) => onChangeNumero(e.target.value)}
+          onBlur={onBlurEndereco}
+          placeholder="Ex: 2411"
           aria-required="true"
           aria-describedby={errorEndereco ? 'delivery-endereco-error' : undefined}
           className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
@@ -67,25 +98,6 @@ export function DeliveryForm({
         <p className="text-red-400 mt-1 text-xs">
           Frete: Você receberá uma mensagem via WhatsApp com as informações do frete.
         </p>
-      </div>
-
-      <div>
-        <label htmlFor="delivery-contato" className="block text-sm font-medium text-[var(--color-text-primary)] mb-1">
-          Contato <span className="text-red-500">*</span>
-        </label>
-        <input
-          id="delivery-contato"
-          type="tel"
-          value={contato}
-          onChange={handleContatoChange}
-          onBlur={onBlurContato}
-          placeholder="68 99999-9999"
-          maxLength={13}
-          aria-required="true"
-          aria-describedby={errorContato ? 'delivery-contato-error' : undefined}
-          className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-colors"
-        />
-        <FormValidation id="delivery-contato-error" error={errorContato} />
       </div>
     </div>
   )

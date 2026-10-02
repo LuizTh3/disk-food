@@ -84,9 +84,24 @@ export const validarContato = (contato: string): string | null => {
   return null
 }
 
-export const validarEndereco = (endereco: string): string | null => {
-  if (!endereco || endereco.trim().length < 10) {
-    return 'Informe um endereço completo (mínimo 10 caracteres).'
+export const validarCampoEndereco = (valor: string, campo: string): string | null => {
+  if (!valor || valor.trim().length === 0) {
+    return `Informe ${campo}.`
+  }
+  return null
+}
+
+export const validarEndereco = (
+  endereco: { bairro: string; logradouro: string; numero: string },
+): string | null => {
+  if (validarCampoEndereco(endereco.bairro, 'o bairro')) {
+    return 'Informe o bairro.'
+  }
+  if (validarCampoEndereco(endereco.logradouro, 'a rua')) {
+    return 'Informe a rua.'
+  }
+  if (validarCampoEndereco(endereco.numero, 'o número')) {
+    return 'Informe o número.'
   }
   return null
 }

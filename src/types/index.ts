@@ -87,7 +87,9 @@ export interface OrderFormData {
   tipoPedido: TipoPedido | null
   nome: string
   contato: string
-  endereco: string
+  bairro: string
+  logradouro: string
+  numero: string
   pontoReferencia: string
   metodoPagamento: MetodoPagamento | null
   troco: string

@@ -1,4 +1,5 @@
 import { Pedido } from '../../types'
+import { formatarReferenciaComRotulo } from '../../utils/address'
 import {
   formatarDataPedido,
   formatarEnderecoEntrega,
@@ -46,11 +47,8 @@ export function AdminPedidoPrintView({ pedido, nomeCliente, contato }: AdminPedi
 
       {ehDelivery && pedido.enderecoEntrega && (
         <div className="thermal-section">
-          <div className="thermal-label">Endereço:</div>
           <div>{formatarEnderecoEntrega(pedido.enderecoEntrega)}</div>
-          {pedido.enderecoEntrega.referencia && (
-            <div>Ref: {pedido.enderecoEntrega.referencia}</div>
-          )}
+          <div>{formatarReferenciaComRotulo(pedido.enderecoEntrega)}</div>
         </div>
       )}
 

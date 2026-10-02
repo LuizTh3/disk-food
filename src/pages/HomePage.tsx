@@ -13,6 +13,7 @@ import { MesaCheckoutForm } from '../components/MesaCheckoutForm'
 import { DeliveryForm } from '../components/DeliveryForm'
 import { PaymentSelector } from '../components/PaymentSelector'
 import { CustomerInfo } from '../components/CustomerInfo'
+import { CheckoutSummary } from '../components/CheckoutSummary'
 import { LoginModal } from '../components/LoginModal'
 import { OrderConfirmationModal } from '../components/OrderConfirmationModal'
 import { SplashScreen } from '../components/SplashScreen'
@@ -22,6 +23,9 @@ import { useOrderForm } from '../hooks/useOrderForm'
 import { useCartStore } from '../store/cartStore'
 import { useUserStore } from '../store/userStore'
 import { gerarUidDoTelefone } from '../utils/hash'
+import { criarEnderecoEntrega, enderecoEstruturadoEstaPreenchido } from '../utils/address'
+
+type CheckoutStep = 'carrinho' | 'endereco' | 'cliente_pagamento' | 'resumo'
 
 export default function HomePage() {
   const data = usePublicData()
@@ -31,6 +35,7 @@ export default function HomePage() {
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>('carrinho')
 
   const usuario = useUserStore((state) => state.usuario)
   const preenchidoRef = useRef(false)
@@ -77,17 +82,30 @@ export default function HomePage() {
       const numero = digitos.slice(4)
       setField('contato', `${ddd} ${numero.slice(0, 5)}-${numero.slice(5)}`)
     }
-    if (formData.endereco === '' && usuario.endereco) {
-      const enderecoStr = [usuario.endereco.logradouro, usuario.endereco.numero, usuario.endereco.bairro, usuario.endereco.cidade]
-        .filter(Boolean)
-        .join(', ')
-      setField('endereco', enderecoStr)
-      if (usuario.endereco.referencia) {
-        setField('pontoReferencia', usuario.endereco.referencia)
-      }
+    const enderecoUsuario = usuario.endereco
+
+    if (
+      enderecoEstruturadoEstaPreenchido(enderecoUsuario) &&
+      formData.bairro === '' &&
+      formData.logradouro === '' &&
+      formData.numero === ''
+    ) {
+      setField('bairro', enderecoUsuario.bairro)
+      setField('logradouro', enderecoUsuario.logradouro)
+      setField('numero', enderecoUsuario.numero)
+      setField('pontoReferencia', enderecoUsuario.referencia || '')
     }
     preenchidoRef.current = true
-  }, [isModalOpen, usuario, formData.tipoPedido, formData.nome, formData.contato, formData.endereco, setField])
+  }, [
+    isModalOpen,
+    usuario,
+    formData.nome,
+    formData.contato,
+    formData.bairro,
+    formData.logradouro,
+    formData.numero,
+    setField,
+  ])
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -137,6 +155,7 @@ export default function HomePage() {
   const handleCloseModal = () => {
     setIsModalOpen(false)
     setSubmitError(null)
+    setCheckoutStep('carrinho')
     reset()
   }
 
@@ -146,6 +165,7 @@ export default function HomePage() {
       return
     }
     setSubmitError(null)
+    setCheckoutStep('carrinho')
     setIsModalOpen(true)
   }
 
@@ -164,6 +184,14 @@ export default function HomePage() {
       const digitosContato = formData.contato.replace(/\D/g, '')
       const telefoneE164 = `+55${digitosContato}`
       const uidLocal = await gerarUidDoTelefone(telefoneE164)
+      const enderecoEntrega = formData.tipoPedido === 'delivery'
+        ? criarEnderecoEntrega(
+            formData.logradouro,
+            formData.numero,
+            formData.bairro,
+            formData.pontoReferencia,
+          )
+        : null
 
       await usuarioService.criarOuAtualizarPerfil(uidLocal, {
         nome: formData.nome.trim(),
@@ -214,28 +242,14 @@ export default function HomePage() {
             nomeCliente: formData.nome.trim(),
             contato: formData.contato,
           } : {}),
-          ...(formData.tipoPedido === 'delivery' && formData.endereco.trim() ? {
-            enderecoEntrega: {
-              logradouro: formData.endereco,
-              numero: '',
-              bairro: '',
-              cidade: '',
-              referencia: formData.pontoReferencia,
-            },
-          } : {}),
+          ...(enderecoEntrega ? { enderecoEntrega } : {}),
           status: 'aguardando',
           observacoes: formData.observacoes,
           troco: formData.troco,
         })
 
-        if (formData.tipoPedido === 'delivery') {
-          await usuarioService.atualizarEndereco(usuario.uid, {
-            logradouro: formData.endereco,
-            numero: '',
-            bairro: '',
-            cidade: '',
-            referencia: formData.pontoReferencia,
-          })
+        if (enderecoEntrega) {
+          await usuarioService.atualizarEndereco(usuario.uid, enderecoEntrega)
           const perfilAtualizado = await usuarioService.buscarPerfil(usuario.uid)
           if (perfilAtualizado) {
             useUserStore.getState().setUsuario(perfilAtualizado)
@@ -254,21 +268,32 @@ export default function HomePage() {
     }
   }
 
-  // Verificar se todos os campos obrigatórios estão preenchidos para habilitar o botão
+  const enderecoPreenchido = Boolean(
+    formData.bairro.trim() &&
+      formData.logradouro.trim() &&
+      formData.numero.trim(),
+  )
+
+  const dadosClientePreenchidos = Boolean(
+    formData.nome.trim().length >= 3 &&
+      formData.contato.replace(/\D/g, '').length >= 10,
+  )
+
+  const pagamentoPreenchido = formData.tipoPedido !== 'delivery' || Boolean(formData.metodoPagamento)
+
   const podeEnviar = (() => {
     if (!estabelecimento.aberto) return false
     if (itensPedido.length === 0) return false
     if (!formData.tipoPedido) return false
-    if (formData.nome.trim().length < 3) return false
-    if (formData.contato.replace(/\D/g, '').length < 10) return false
+    if (!dadosClientePreenchidos) return false
 
     if (formData.tipoPedido === 'mesa') {
       if (!formData.mesaId) return false
     }
 
     if (formData.tipoPedido === 'delivery') {
-      if (formData.endereco.trim().length < 10) return false
-      if (!formData.metodoPagamento) return false
+      if (!enderecoPreenchido) return false
+      if (!pagamentoPreenchido) return false
       if (formData.metodoPagamento === 'dinheiro' && formData.troco.trim()) {
         const valorTroco = parseFloat(formData.troco.replace(',', '.'))
         if (!isNaN(valorTroco) && valorTroco < subtotal) return false
@@ -277,6 +302,74 @@ export default function HomePage() {
 
     return true
   })()
+
+  const podeAvancarCarrinho = Boolean(
+    estabelecimento.aberto &&
+      itensPedido.length > 0 &&
+      formData.tipoPedido &&
+      (formData.tipoPedido !== 'mesa' || formData.mesaId),
+  )
+
+  const podeAvancarEndereco = formData.tipoPedido === 'delivery' && enderecoPreenchido
+
+  const podeAvancarClientePagamento = dadosClientePreenchidos && pagamentoPreenchido
+
+  const handleAvancar = () => {
+    setSubmitError(null)
+
+    if (checkoutStep === 'carrinho') {
+      if (!podeAvancarCarrinho) return
+      setCheckoutStep(formData.tipoPedido === 'delivery' ? 'endereco' : 'cliente_pagamento')
+      return
+    }
+
+    if (checkoutStep === 'endereco') {
+      const erroEndereco = validateField('endereco')
+      if (erroEndereco || !podeAvancarEndereco) return
+      setCheckoutStep('cliente_pagamento')
+      return
+    }
+
+    if (checkoutStep === 'cliente_pagamento') {
+      const erroNome = validateField('nome')
+      const erroContato = validateField('contato')
+      const erroTroco = validateField('troco', subtotal)
+      if (erroNome || erroContato || erroTroco || !podeAvancarClientePagamento) return
+      setCheckoutStep('resumo')
+    }
+  }
+
+  const handleVoltarCheckout = () => {
+    setSubmitError(null)
+
+    if (checkoutStep === 'resumo') {
+      setCheckoutStep('cliente_pagamento')
+      return
+    }
+
+    if (checkoutStep === 'cliente_pagamento') {
+      setCheckoutStep(formData.tipoPedido === 'delivery' ? 'endereco' : 'carrinho')
+      return
+    }
+
+    if (checkoutStep === 'endereco') {
+      setCheckoutStep('carrinho')
+    }
+  }
+
+  const acaoPrimariaLabel = checkoutStep === 'resumo'
+    ? submitting ? 'Enviando...' : 'Enviar pedido'
+    : 'Avançar'
+
+  const acaoPrimariaDesabilitada = checkoutStep === 'resumo'
+    ? !podeEnviar || submitting
+    : checkoutStep === 'carrinho'
+    ? !podeAvancarCarrinho
+    : checkoutStep === 'endereco'
+    ? !podeAvancarEndereco
+    : !podeAvancarClientePagamento
+
+  const executarAcaoPrimaria = checkoutStep === 'resumo' ? handleEnviarPedido : handleAvancar
 
   return (
     <>
@@ -328,18 +421,31 @@ export default function HomePage() {
                 {submitError}
               </div>
             )}
-            <button
-              onClick={handleEnviarPedido}
-              disabled={!podeEnviar || submitting}
-              aria-disabled={!podeEnviar || submitting}
-              className={`w-full py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-200 touch-manipulation ${
-                podeEnviar && !submitting
-                  ? 'bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] shadow-lg hover:shadow-xl'
-                  : 'bg-[var(--color-text-secondary)] cursor-not-allowed opacity-60'
-              }`}
-            >
-              {submitting ? 'Enviando...' : 'Enviar pedido'}
-            </button>
+            <div className="flex gap-3">
+              {checkoutStep !== 'carrinho' && (
+                <button
+                  type="button"
+                  onClick={handleVoltarCheckout}
+                  disabled={submitting}
+                  className="flex-1 py-3.5 px-4 rounded-xl font-semibold border border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface)] transition-all duration-200 touch-manipulation disabled:opacity-60"
+                >
+                  Voltar
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={executarAcaoPrimaria}
+                disabled={acaoPrimariaDesabilitada}
+                aria-disabled={acaoPrimariaDesabilitada}
+                className={`flex-1 py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-200 touch-manipulation ${
+                  !acaoPrimariaDesabilitada
+                    ? 'bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] shadow-lg hover:shadow-xl'
+                    : 'bg-[var(--color-text-secondary)] cursor-not-allowed opacity-60'
+                }`}
+              >
+                {acaoPrimariaLabel}
+              </button>
+            </div>
           </>
         }
       >
@@ -349,91 +455,113 @@ export default function HomePage() {
             <span className="text-sm font-medium">Estabelecimento fechado. Pedidos não podem ser realizados.</span>
           </div>
         )}
-        {/* Itens do pedido */}
-        <OrderItems
-          items={itensPedido}
-          subtotal={subtotal}
-          onUpdateQuantity={(itemId, delta) => {
-            if (delta > 0) {
-              adicionarItem(itemId)
-            } else {
-              removerItem(itemId)
-            }
-          }}
-        />
-
-        {/* Seleção de tipo de pedido */}
-        <OrderTypeSelector
-          value={formData.tipoPedido}
-          onChange={(tipo) => {
-            setField('tipoPedido', tipo)
-            useCartStore.getState().setTipoPedido(tipo)
-            // Limpar campos específicos de delivery ao mudar de tipo
-            if (tipo !== 'delivery') {
-              setField('endereco', '')
-              setField('pontoReferencia', '')
-              setField('metodoPagamento', null)
-              setField('troco', '')
-            }
-            if (tipo !== 'mesa') {
-              setField('mesaId', null)
-              setField('mesaIdentificador', null)
-            }
-          }}
-        />
-
-        {/* Formulário específico do tipo de pedido */}
-        {formData.tipoPedido === 'mesa' && (
-          <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-            <MesaCheckoutForm
-              mesaId={formData.mesaId}
-              contato={formData.contato}
-              errorContato={errors.contato}
-              onSelectMesa={(id, ident) => {
-                setField('mesaId', id)
-                setField('mesaIdentificador', ident)
-                useCartStore.getState().setMesa(id, ident)
+        {checkoutStep === 'carrinho' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-3 duration-200">
+            <OrderItems
+              items={itensPedido}
+              subtotal={subtotal}
+              onUpdateQuantity={(itemId, delta) => {
+                if (delta > 0) {
+                  adicionarItem(itemId)
+                } else {
+                  removerItem(itemId)
+                }
               }}
-              onChangeContato={(value) => setField('contato', value)}
+            />
+
+            <OrderTypeSelector
+              value={formData.tipoPedido}
+              onChange={(tipo) => {
+                setField('tipoPedido', tipo)
+                useCartStore.getState().setTipoPedido(tipo)
+                if (tipo !== 'delivery') {
+                  setField('bairro', '')
+                  setField('logradouro', '')
+                  setField('numero', '')
+                  setField('pontoReferencia', '')
+                  setField('metodoPagamento', null)
+                  setField('troco', '')
+                }
+                if (tipo !== 'mesa') {
+                  setField('mesaId', null)
+                  setField('mesaIdentificador', null)
+                }
+                if (tipo === 'delivery') {
+                  setCheckoutStep('endereco')
+                }
+              }}
+            />
+
+            {formData.tipoPedido === 'mesa' && (
+              <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                <MesaCheckoutForm
+                  mesaId={formData.mesaId}
+                  onSelectMesa={(id, ident) => {
+                    setField('mesaId', id)
+                    setField('mesaIdentificador', ident)
+                    useCartStore.getState().setMesa(id, ident)
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {checkoutStep === 'endereco' && (
+          <div className="animate-in fade-in slide-in-from-right-3 duration-200">
+            <DeliveryForm
+              bairro={formData.bairro}
+              logradouro={formData.logradouro}
+              numero={formData.numero}
+              pontoReferencia={formData.pontoReferencia}
+              errorEndereco={errors.endereco}
+              onChangeBairro={(value) => setField('bairro', value)}
+              onChangeLogradouro={(value) => setField('logradouro', value)}
+              onChangeNumero={(value) => setField('numero', value)}
+              onChangePontoReferencia={(value) => setField('pontoReferencia', value)}
+              onBlurEndereco={() => validateField('endereco')}
             />
           </div>
         )}
 
-        {formData.tipoPedido === 'delivery' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-200">
-            <DeliveryForm
-              endereco={formData.endereco}
-              pontoReferencia={formData.pontoReferencia}
+        {checkoutStep === 'cliente_pagamento' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-3 duration-200">
+            <CustomerInfo
+              nome={formData.nome}
               contato={formData.contato}
-              errorEndereco={errors.endereco}
+              observacoes={formData.observacoes}
+              errorNome={errors.nome}
               errorContato={errors.contato}
-              onChangeEndereco={(value) => setField('endereco', value)}
-              onChangePontoReferencia={(value) => setField('pontoReferencia', value)}
+              onChangeNome={(value) => setField('nome', value)}
               onChangeContato={(value) => setField('contato', value)}
-              onBlurEndereco={() => validateField('endereco')}
+              onChangeObservacoes={(value) => setField('observacoes', value)}
+              onBlurNome={() => validateField('nome')}
               onBlurContato={() => validateField('contato')}
             />
-            <PaymentSelector
-              value={formData.metodoPagamento}
-              onChange={(metodo) => setField('metodoPagamento', metodo)}
-              troco={formData.troco}
-              errorTroco={errors.troco}
-              subtotal={subtotal}
-              onChangeTroco={(value) => setField('troco', value)}
-              onBlurTroco={() => validateField('troco', subtotal)}
-            />
+
+            {formData.tipoPedido === 'delivery' && (
+              <PaymentSelector
+                value={formData.metodoPagamento}
+                onChange={(metodo) => setField('metodoPagamento', metodo)}
+                troco={formData.troco}
+                errorTroco={errors.troco}
+                subtotal={subtotal}
+                onChangeTroco={(value) => setField('troco', value)}
+                onBlurTroco={() => validateField('troco', subtotal)}
+              />
+            )}
           </div>
         )}
 
-        {/* Dados do cliente */}
-        <CustomerInfo
-          nome={formData.nome}
-          observacoes={formData.observacoes}
-          errorNome={errors.nome}
-          onChangeNome={(value) => setField('nome', value)}
-          onChangeObservacoes={(value) => setField('observacoes', value)}
-          onBlurNome={() => validateField('nome')}
-        />
+        {checkoutStep === 'resumo' && (
+          <div className="animate-in fade-in slide-in-from-right-3 duration-200">
+            <CheckoutSummary
+              formData={formData}
+              itens={itensPedido}
+              subtotal={subtotal}
+            />
+          </div>
+        )}
       </OrderModal>
 
       <LoginModal
